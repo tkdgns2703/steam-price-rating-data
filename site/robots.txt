@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://steam-price-rating.qunstino121.chatgpt.site/sitemap.xml
