@@ -1,0 +1,110 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>스팀 가성비 정렬기</title>
+<meta name="description" content="스팀 게임을 원화 가격, 유저 평가, 플랫폼, 한국어 지원으로 함께 정렬하고 필터링합니다.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%23ffd84a'/%3E%3Cpath d='M8 22l6-7 4 4 6-9' stroke='%2315131f' stroke-width='3.2' fill='none' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Black+Han+Sans&display=swap">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<header class="hero wrap">
+  <div>
+    <h1>스팀 <em>가성비</em> 정렬기</h1>
+    <p class="tagline">싸고, 평 좋고, 내 컴퓨터에서 돌아가는 게임을 내 기준대로 줄 세우기.</p>
+    <ul class="facts" id="facts"></ul>
+  </div>
+  <div class="presets-box">
+    <span class="glabel">빠른 정렬</span>
+    <div class="chips" id="presets"></div>
+  </div>
+</header>
+
+<main class="wrap layout">
+  <aside class="panel" aria-label="정렬과 필터">
+    <section class="box">
+      <h2>정렬</h2>
+      <div class="chain" id="chain"></div>
+      <div class="field">
+        <span class="flabel">가성비 점수 비중 <b id="weightLabel"></b></span>
+        <input type="range" id="weight" min="0" max="100" step="5" aria-label="평가와 가격의 비중">
+        <span class="scale"><span>가격 중시</span><span>평가 중시</span></span>
+      </div>
+    </section>
+
+    <section class="box">
+      <h2>필터</h2>
+      <input type="search" id="q" class="search" placeholder="게임 이름 (한글, 영문)" autocomplete="off" aria-label="게임 이름 검색">
+
+      <div class="field">
+        <span class="flabel">가격 <b id="priceLabel"></b></span>
+        <div class="range" id="priceRange">
+          <span class="track"></span><span class="fill" id="priceFill"></span>
+          <input type="range" id="pminR" min="0" step="1" aria-label="최저 가격">
+          <input type="range" id="pmaxR" min="0" step="1" aria-label="최고 가격">
+        </div>
+        <div class="pinputs">
+          <label><span>최저</span><input type="number" id="pmin" min="0" step="1000" inputmode="numeric" placeholder="0"></label>
+          <span class="tilde">~</span>
+          <label><span>최고</span><input type="number" id="pmax" min="0" step="1000" inputmode="numeric" placeholder="제한 없음"></label>
+        </div>
+      </div>
+
+      <div class="field">
+        <span class="flabel">최소 긍정 비율 <b id="ratingLabel"></b></span>
+        <input type="range" id="rating" min="0" max="95" step="5" aria-label="최소 긍정 비율">
+      </div>
+
+      <div id="groups" class="groups"></div>
+
+      <div class="field tagbox">
+        <span class="flabel">태그 <small class="flabel-sub">여러 개 고르면 모두 해당하는 게임만</small></span>
+        <div class="tagsel" id="tagSel" hidden></div>
+        <input type="search" id="tagQ" class="search" placeholder="태그 검색 (예: 로그라이크, 협동, ㄹㄱ)" autocomplete="off" role="combobox" aria-expanded="false" aria-controls="tagList" aria-label="태그 검색">
+        <ul id="tagList" class="taglist" role="listbox" hidden></ul>
+        <div class="chips tagpop" id="tagPop" aria-label="인기 장르"></div>
+      </div>
+      <label class="check"><input type="checkbox" id="hideFree"> 무료 게임 숨기기</label>
+      <label class="check"><input type="checkbox" id="hideAdult"> 선정적인 게임 숨기기</label>
+      <button type="button" class="chip ghost" id="reset">조건 지우기</button>
+    </section>
+
+    <details class="box help">
+      <summary>점수 계산 방식</summary>
+      <p><b>보정 평가</b>는 긍정 비율을 리뷰 수로 보정한 값이에요. 리뷰가 적은 게임은 전체 평균(75%) 쪽으로 당겨져서, 리뷰 10개짜리 100% 게임이 리뷰 10만 개짜리 95% 게임을 이기지 못해요.</p>
+      <p><b>가성비 점수</b>는 보정 평가와 가격 점수를 슬라이더 비중대로 섞은 0~100점이에요. 무료가 가장 높고, 10만 원에 가까울수록 가격 점수가 낮아져요.</p>
+      <p><b>평가 등급</b>은 스팀이 붙이는 "압도적으로 긍정적" 같은 등급이에요.</p>
+      <p><b>한국어 필터 기준</b></p>
+      <p>· <b>공식 한국어</b>: 스팀 공식 언어 목록에 한국어가 있는 게임이에요(게임마다 스팀에서 직접 확인). 스팀 표시는 없지만 큐레이터 "한글 지원 게임"이 게임 안 공식 한국어를 확인한 게임도 포함해요. 음성까지 지원하면 "한국어 음성"으로 표시해요.</p>
+      <p>· <b>유저 패치 (공식 없음)</b>: 공식 한국어가 없는 게임 중 스팀 큐레이터 "한글 지원 게임", "퀘이사플레이", "한글로게임", "한글 패치 있는게임들"의 추천 글에 한글 패치가 적혀 있거나, 한패(hanpe.net) 유저 패치 목록에 있는 게임이에요.</p>
+      <p>· <b>한국어로 플레이 가능</b>: 위 두 목록을 합친 거예요. 공식 한국어가 있는 게임은 유저 패치가 있어도 공식 한국어로만 분류해요.</p>
+      <p>유저 패치는 게임이 업데이트되면 맞지 않을 수 있으니 설치 전에 제작자 안내와 지원 버전을 확인하세요.</p>
+      <p><b>역대 최저가</b>는 IsThereAnyDeal 기록 기준이에요. "스팀 최저"는 스팀 한국 스토어, "공식 상점 최저"는 한국에서 많이 쓰는 공식 플랫폼 상점(스팀, 에픽게임즈, EA 앱, 유비소프트 스토어, MS 스토어, GOG, 배틀넷)만 비교한 값이에요. 해외 키 판매점과 리셀러는 넣지 않았어요. 기록이 시작되기 전 가격은 빠져 있을 수 있어요.</p>
+      <p><b>앞서 해보기</b>는 스팀에서 얼리 액세스로 판매 중인 게임이에요. 아직 개발 중이라 내용이 바뀔 수 있어요.</p>
+    </details>
+  </aside>
+
+  <section class="results">
+    <div class="status">
+      <p><b id="count">…</b><span class="order" id="order">최신 데이터를 불러오는 중이에요</span></p>
+      <div class="chips" role="group" aria-label="보기 방식">
+        <button type="button" class="chip" data-view="card">카드</button>
+        <button type="button" class="chip" data-view="list">리스트</button>
+      </div>
+    </div>
+    <p id="searchHint" class="search-hint" hidden></p>
+    <div id="results"></div>
+    <button type="button" id="more" class="chip more">더 보기</button>
+    <p id="empty" class="empty" hidden>조건에 맞는 게임이 없어요. 필터를 하나씩 풀어보세요.</p>
+  </section>
+</main>
+
+<footer class="wrap foot">가격과 평가는 수집 시점의 스팀 한국 스토어 기준이에요. 평가는 스팀 상점이 보여주는 영어 리뷰 점수이며, 구매 전 스팀에서 한 번 더 확인하세요. 역대 최저가 출처: <a href="https://isthereanydeal.com/" target="_blank" rel="noopener">IsThereAnyDeal</a>. 유저 한글 패치 출처: 스팀 큐레이터와 <a href="https://hanpe.net/" target="_blank" rel="noopener">한패</a>. 게임 이미지는 각 권리자의 소유입니다.</footer>
+<script src="app.js"></script>
+</body>
+</html>
