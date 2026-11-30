@@ -176,12 +176,17 @@ async function itadLows(games, key) {
   const shops = OFFICIAL_SHOPS.join(',');
   for (let i = 0; i < gids.length; i += 200) {
     const batch = gids.slice(i, i + 200);
-    const steamLow = await post('/games/historylow/v1?country=KR&shops=61', batch); await sleep(500);
-    const allLow = await post('/games/historylow/v1?country=KR&shops=' + shops, batch); await sleep(500);
+    // storelow returns one historical low per shop (historylow ignores the shops filter)
+    const storeLows = await post('/games/storelow/v2?country=KR&shops=' + shops, batch); await sleep(500);
     const prices = await post('/games/prices/v3?country=KR&shops=' + shops, batch); await sleep(500);
     const put = (gid, k, v) => { const id = idOf[gid]; if (!id) return; (out[id] = out[id] || { lo: null, la: null, cur: null })[k] = v; };
-    for (const r of steamLow || []) if (krw(r.low)) put(r.id, 'lo', { p: amt(r.low), c: r.low.cut, d: (r.low.timestamp || '').slice(0, 10) });
-    for (const r of allLow || []) if (krw(r.low)) put(r.id, 'la', { p: amt(r.low), c: r.low.cut, d: (r.low.timestamp || '').slice(0, 10), s: (r.low.shop || {}).name || '' });
+    for (const r of storeLows || []) {
+      const lows = (r.lows || []).filter(x => krw(x) && OFFICIAL_SHOPS.indexOf((x.shop || {}).id) !== -1);
+      const steam = lows.find(x => x.shop.id === 61);
+      const best = lows.slice().sort((a, b) => amt(a) - amt(b))[0];
+      if (steam) put(r.id, 'lo', { p: amt(steam), c: steam.cut, d: (steam.timestamp || '').slice(0, 10) });
+      if (best) put(r.id, 'la', { p: amt(best), c: best.cut, d: (best.timestamp || '').slice(0, 10), s: best.shop.name || '' });
+    }
     for (const r of prices || []) {
       const best = (r.deals || []).filter(krw).sort((a, b) => amt(a) - amt(b))[0];
       if (best) put(r.id, 'cur', { p: amt(best), s: (best.shop || {}).name || '', u: best.url || '' });
