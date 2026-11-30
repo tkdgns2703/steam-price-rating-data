@@ -1,0 +1,55 @@
+name: Daily data refresh
+
+on:
+  schedule:
+    - cron: '0 21 * * *'   # every day 06:00 KST (21:00 UTC)
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - 'scripts/**'
+      - '.github/workflows/refresh.yml'
+
+permissions:
+  contents: write
+
+concurrency:
+  group: data-refresh
+  cancel-in-progress: true
+
+jobs:
+  refresh:
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      # keeps resolved store links and patch lists between runs so daily runs stay light
+      - uses: actions/cache@v4
+        with:
+          path: scripts/.cache-*.json
+          key: steam-cache-${{ github.run_id }}
+          restore-keys: steam-cache-
+
+      - name: Collect data
+        env:
+          DATA_JSON: data/games.json
+          ITAD_API_KEY: ${{ secrets.ITAD_API_KEY }}
+          PATCH_CACHE_HOURS: '72'
+        run: node scripts/fetch-steam.cjs 5000
+
+      - name: Commit updated data
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add data/games.json
+          if git diff --cached --quiet; then
+            echo "no data changes"
+            exit 0
+          fi
+          git commit -m "data: refresh $(date -u +%F)"
+          git push
