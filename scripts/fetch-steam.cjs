@@ -33,6 +33,8 @@ function parse(html) {
     if (!appid || row.includes('data-ds-bundleid') || row.includes('data-ds-packageid')) continue;
     const name = dec((row.match(/<span class="title">([\s\S]*?)<\/span>/) || [])[1] || '').trim();
     const tags = JSON.parse((row.match(/data-ds-tagids="(\[[^\]]*\])"/) || [])[1] || '[]');
+    // Steam content descriptors: 1 some nudity/sexual, 2 violence/gore, 3 adult-only sexual, 4 frequent nudity/sexual, 5 general mature
+    const descs = JSON.parse((row.match(/data-ds-descids="(\[[^\]]*\])"/) || [])[1] || '[]');
     const img = (row.match(/<img src="([^"]+)"/) || [])[1] || '';
     const released = parseDate((row.match(/<div class="search_released[^"]*">([\s\S]*?)<\/div>/) || [])[1] || '');
     const tip = dec((row.match(/search_review_summary[^"]*" data-tooltip-html="([^"]*)"/) || [])[1] || '');
@@ -49,7 +51,7 @@ function parse(html) {
     const plat = ['win','mac','linux'].filter(p => row.includes('platform_img ' + p));
     out.push({ id: Number(appid), n: name, p: free ? 0 : shownPrice, o: origTxt ? orig : (free ? 0 : shownPrice), d: discount, f: free ? 1 : 0,
       r: rm ? Number(rm[1]) : null, c: rm ? Number(rm[2].replace(/,/g, '')) : 0, l: label,
-      t: tags, rel: released, img: img.replace(/\?t=\d+$/, ''), pl: plat });
+      t: tags, ds: descs.length ? descs : undefined, rel: released, img: img.replace(/\?t=\d+$/, ''), pl: plat });
   }
   return out;
 }
