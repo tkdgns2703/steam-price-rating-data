@@ -1,6 +1,6 @@
 # steam-price-rating-data
 
-[스팀 가성비 정렬기](https://steam-price-rating.qunstino121.chatgpt.site)의 데이터와 소스를 모아 둔 저장소예요.
+[스팀달인](https://steam-price-rating.qunstino121.chatgpt.site)의 데이터와 소스를 모아 둔 저장소예요.
 
 GitHub Actions가 매일 한국 시간 오전 6시에 `scripts/fetch-steam.cjs`를 실행해서 `data/games.json`을 갱신해요. 사이트는 이 파일을 직접 불러오기 때문에 따로 재배포하지 않아도 매일 최신 데이터가 보여요.
 
