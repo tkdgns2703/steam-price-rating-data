@@ -110,12 +110,11 @@ input[type="range"] { width: 100%; accent-color: var(--sticker); margin: 0; }
 .badge { font-size: 0.72rem; font-weight: 800; color: var(--muted); border: 1px solid var(--line); border-radius: 5px; padding: 0 0.35rem; line-height: 1.5; white-space: nowrap; }
 .badge.hi { color: var(--ink); border-color: var(--muted); }
 .platform-icon { display: inline-block; width: 1em; height: 1em; vertical-align: -0.125em; }
-.platform-icon-detail { fill: var(--panel); }
-.chip .platform-icon { margin-inline-end: 0.3em; }
-.chip .platform-icon-detail { fill: var(--panel-2); }
-.chip[aria-pressed="true"] .platform-icon-detail { fill: var(--sticker); }
+.platform-label { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+.platform-windows { fill: #60c8ff; }
+.chip[aria-pressed="true"] .platform-windows { fill: #075581; }
 .badge.platform { display: inline-grid; place-items: center; min-width: 1.5rem; padding-inline: 0.2rem; color: var(--ink); }
-.badge.platform .platform-icon { width: 0.82rem; height: 0.82rem; }
+.badge.platform .platform-icon { width: 0.9rem; height: 0.9rem; }
 .badge.up { color: var(--sticker); border-color: var(--sticker); }
 .patch { font-size: 0.78rem; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .plink { color: var(--sticker); text-decoration: underline; text-underline-offset: 2px; cursor: pointer; font-weight: 700; }
