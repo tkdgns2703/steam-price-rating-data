@@ -65,14 +65,10 @@
   var PLATFORM_ICONS = {
     win: '<g class="platform-windows"><rect x="2" y="2" width="9" height="9" rx="1"/><rect x="13" y="2" width="9" height="9" rx="1"/>' +
       '<rect x="2" y="13" width="9" height="9" rx="1"/><rect x="13" y="13" width="9" height="9" rx="1"/></g>',
-    mac: '<path fill="currentColor" d="M17 1c.2 2.4-1.9 4.8-4.3 4.8C12.6 3.5 14.5 1.4 17 1zm3.5 8.2a4.6 4.6 0 0 0 1.3 8.1c-.9 2.2-2.6 5.2-4.7 5.2-1.3 0-1.9-.8-3.6-.8s-2.3.8-3.6.8c-2.3 0-4.7-4-5.3-6.9C3.5 11 5.6 7 9 7c1.6 0 2.6.9 3.8.9 1.2 0 2.2-1 4.1-1 1.4 0 2.7.7 3.6 2.3z"/>',
-    linux: '<path fill="#172330" stroke="#a8b7c6" stroke-width=".9" d="M12 1.4c-3.6 0-5.4 2.7-5.4 6.3 0 2.5-1.3 3.9-2.7 6.2-1.2 2-1.5 3.8-.3 5.1 1.3 1.4 4.4 2.2 8.4 2.2s7.1-.8 8.4-2.2c1.2-1.3.9-3.1-.3-5.1-1.4-2.3-2.7-3.7-2.7-6.2 0-3.6-1.8-6.3-5.4-6.3z"/>' +
-      '<path fill="#fff9e9" d="M12 10.3c-2.6 0-4.9 3.5-4.9 5.9 0 2.2 2 3.8 4.9 3.8s4.9-1.6 4.9-3.8c0-2.4-2.3-5.9-4.9-5.9z"/>' +
-      '<ellipse cx="9.7" cy="7.1" rx="1.4" ry="1.8" fill="#fff9e9"/><ellipse cx="14.3" cy="7.1" rx="1.4" ry="1.8" fill="#fff9e9"/>' +
-      '<path fill="#172330" d="M9.6 7.2a.65.65 0 1 0 1.3 0 .65.65 0 1 0-1.3 0zm3.5 0a.65.65 0 1 0 1.3 0 .65.65 0 1 0-1.3 0z"/>' +
-      '<path fill="#ffbd3e" stroke="#9a580e" stroke-width=".65" d="M9.3 9.5 12 8.4l2.7 1.1-2.7 1.9zM8.1 18.5c1.8 0 2.5 1.6 2.6 2.9-1.5 1.2-5.3 1.8-6.6.6-.9-1 2.2-3.5 4-3.5zm7.8 0c1.8 0 4.9 2.5 4 3.5-1.3 1.2-5.1.6-6.6-.6.1-1.3.8-2.9 2.6-2.9z"/>'
+    mac: '<path fill="currentColor" d="M17 1c.2 2.4-1.9 4.8-4.3 4.8C12.6 3.5 14.5 1.4 17 1zm3.5 8.2a4.6 4.6 0 0 0 1.3 8.1c-.9 2.2-2.6 5.2-4.7 5.2-1.3 0-1.9-.8-3.6-.8s-2.3.8-3.6.8c-2.3 0-4.7-4-5.3-6.9C3.5 11 5.6 7 9 7c1.6 0 2.6.9 3.8.9 1.2 0 2.2-1 4.1-1 1.4 0 2.7.7 3.6 2.3z"/>'
   };
   function platformIcon(key) {
+    if (key === 'linux') return '<img class="platform-icon platform-tux" src="tux.svg" alt="" aria-hidden="true">';
     return '<svg class="platform-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false">' + PLATFORM_ICONS[key] + '</svg>';
   }
   var GROUPS = [
