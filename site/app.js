@@ -290,6 +290,7 @@
 
     readHash();
     bind();
+    bindRecommendations();
     apply(false);
   }
 
@@ -639,6 +640,127 @@
   function scoreHtml(g) { return g._score == null ? '' : '<span class="score">가성비<b>' + g._score.toFixed(0) + '</b></span>'; }
   var url = function (g) { return 'https://store.steampowered.com/app/' + g.id + '/?l=koreana'; };
   var metaTxt = function (g) { return '리뷰 ' + num(g.c) + '개' + (g.rel ? ' · ' + g.rel.replace(/-/g, '.') + ' 출시' : ''); };
+
+  /* ---------- game recommendations ---------- */
+  function bindRecommendations() {
+    var dialog = $('recommendDialog');
+    if (typeof dialog.showModal !== 'function') return;
+
+    var genreGroups = [
+      ['액션·슈팅', '액션,슈팅,1인칭 슈팅,3인칭 슈팅,격투,핵 앤 슬래시'],
+      ['RPG', 'RPG,JRPG,CRPG,액션 RPG,파티 기반 RPG,전술 RPG,전략 RPG,MMORPG'],
+      ['모험·탐험', '어드벤처,액션 어드벤처,탐험,오픈 월드,포인트 앤드 클릭'],
+      ['전략·전술', '전략,실시간 전략,턴제 전략,실시간 전술,턴제 전술,대전략,타워 디펜스'],
+      ['시뮬레이션·경영', '시뮬레이션,경영,생활 시뮬레이션,농장 시뮬레이션,도시 건설,가게 운영,자동화'],
+      ['퍼즐·추리', '퍼즐,추리,퍼즐 플랫폼,포인트 앤드 클릭,방 탈출,숨은 그림 및 물체'],
+      ['생존·제작', '생존,크래프팅,오픈 월드 생존 제작,자원관리,샌드박스'],
+      ['공포', '공포,심리적 공포,생존 공포'],
+      ['플랫포머', '플랫폼,2D 플랫폼,3D 플랫폼,정밀 플랫폼,메트로배니아'],
+      ['로그라이크', '로그라이크,로그라이트,액션 로그라이크,로그라이크 덱 빌딩,로그라이크 덱빌딩'],
+      ['캐주얼·힐링', '캐주얼,휴식,힐링,농장 시뮬레이션,생활 시뮬레이션,귀여운']
+    ].map(function (group) {
+      return { label: group[0], tags: new Set(group[1].split(',')) };
+    });
+    var playTags = {
+      solo: new Set(['싱글 플레이어']),
+      coop: new Set(['협동', '온라인 협동', '로컬 협동', '협동 캠페인'])
+    };
+    var opener = $('openRecommend'), body = $('recommendBody'), form = $('recommendForm');
+    var results = $('recommendResults'), heading = $('recommendSummary'), empty = $('recommendEmpty');
+    var list = $('recommendList'), more = $('recommendMore'), back = $('recommendBack');
+    var recommendations = [], displayed = 0, batch = 12;
+
+    $('recommendGenres').innerHTML = genreGroups.map(function (group, i) {
+      return '<label class="recommend-choice"><input type="checkbox" name="genre" value="' + i + '"><span class="chip">' + esc(group.label) + '</span></label>';
+    }).join('');
+
+    function rank(options) {
+      var groups = options.getAll('genre').map(function (i) { return genreGroups[Number(i)]; });
+      var budget = options.get('budget'), platform = options.get('platform'), play = playTags[options.get('play')];
+      var korean = options.has('korean'), priority = options.get('priority');
+      var candidates = games.filter(function (g) {
+        return (!state.hideAdult || !g.adult) &&
+          (budget === '' || g.p <= Number(budget)) &&
+          (platform === 'deck' ? optOk(g, 'deck', '2') : !platform || optOk(g, 'plat', platform)) &&
+          (!korean || optOk(g, 'ko', '2')) &&
+          (!play || g.t.some(function (id) { return play.has(TAGS[id]); }));
+      }).map(function (g) {
+        var review = g.rs || 0, discount = (g.d || 0) / 100;
+        var score = priority === 'rating' ? review :
+          priority === 'sale' ? discount : 0.65 * review + 0.25 * g.ps + 0.10 * discount;
+        return { game: g, score: score, names: g.t.map(function (id) { return TAGS[id]; }) };
+      }).sort(function (a, b) {
+        return b.score - a.score || (b.game.rs || 0) - (a.game.rs || 0) || b.game.c - a.game.c || a.game.id - b.game.id;
+      });
+
+      if (!groups.length) return candidates;
+      var pools = groups.map(function (group) {
+        return { group: group, position: 0, items: candidates.filter(function (item) {
+          return item.names.some(function (name) { return group.tags.has(name); });
+        }) };
+      });
+      var ordered = [], seen = new Set();
+      // Take a turn from each selected genre so overlapping tags cannot dominate the list.
+      while (pools.some(function (pool) { return pool.position < pool.items.length; })) {
+        pools.forEach(function (pool) {
+          while (pool.position < pool.items.length) {
+            var item = pool.items[pool.position++];
+            if (seen.has(item.game.id)) continue;
+            seen.add(item.game.id);
+            ordered.push({ game: item.game, genre: pool.group.label, tag: item.names.find(function (name) { return pool.group.tags.has(name); }) });
+            break;
+          }
+        });
+      }
+      return ordered;
+    }
+
+    function recommendationItem(item) {
+      var g = item.game;
+      var genres = item.genre ? item.genre + (item.tag && item.genre !== item.tag ? ' · ' + item.tag : '') :
+        g.genres.map(function (id) { return TAGS[id]; }).join(' · ');
+      var review = g.r == null ? '평가 없음' : esc(g.r) + '% 긍정적 · 리뷰 ' + num(g.c) + '개';
+      return '<li><a class="recommend-game" href="' + url(g) + '" target="_blank" rel="noopener">' +
+        '<div class="art">' + img(g) + '</div><div class="recommend-game-info"><strong>' + esc(g.disp) + '</strong>' +
+        (genres ? '<span>' + esc(genres) + '</span>' : '') + '<span>' + review + '</span></div>' +
+        '<div class="recommend-price">' + priceHtml(g) + (g.d ? '<span>-' + esc(g.d) + '%</span>' : '') + '</div></a></li>';
+    }
+
+    function showMore() {
+      var next = recommendations.slice(displayed, displayed + batch);
+      list.insertAdjacentHTML('beforeend', next.map(recommendationItem).join(''));
+      displayed += next.length;
+      more.hidden = displayed >= recommendations.length;
+      heading.textContent = num(recommendations.length) + '개 중 ' + num(displayed) + '개 추천';
+      if (!displayed) heading.textContent = '추천 결과 0개';
+    }
+
+    opener.addEventListener('click', function () { dialog.showModal(); });
+    form.addEventListener('submit', function (event) {
+      event.preventDefault();
+      recommendations = rank(new FormData(form));
+      displayed = 0;
+      list.replaceChildren();
+      form.hidden = true;
+      results.hidden = false;
+      empty.hidden = recommendations.length > 0;
+      showMore();
+      body.scrollTop = 0;
+      heading.focus();
+    });
+    back.addEventListener('click', function () {
+      results.hidden = true;
+      form.hidden = false;
+      body.scrollTop = 0;
+      form.querySelector('[name="genre"]').focus();
+    });
+    more.addEventListener('click', function () {
+      var previous = displayed;
+      showMore();
+      list.children[previous].querySelector('a').focus();
+    });
+    opener.disabled = false;
+  }
 
   function row(g, i) {
     return '<li><a class="row" href="' + url(g) + '" target="_blank" rel="noopener">' +
