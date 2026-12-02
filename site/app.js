@@ -61,8 +61,17 @@
     lowgap:   { label: '역대 최저가 근접', def: 'asc', w: ['먼 순', '가까운 순'] },
     name:     { label: '이름', def: 'asc', w: ['역순', '가나다 순'] }
   };
+  var PLATFORMS = [['win', '윈도우'], ['mac', '맥'], ['linux', '리눅스']];
+  var PLATFORM_ICONS = {
+    win: '<path fill="currentColor" d="M2 2h9v9H2zm11 0h9v9h-9zM2 13h9v9H2zm11 0h9v9h-9z"/>',
+    mac: '<path fill="currentColor" d="M17 1c.2 2.4-1.9 4.8-4.3 4.8C12.6 3.5 14.5 1.4 17 1zm3.5 8.2a4.6 4.6 0 0 0 1.3 8.1c-.9 2.2-2.6 5.2-4.7 5.2-1.3 0-1.9-.8-3.6-.8s-2.3.8-3.6.8c-2.3 0-4.7-4-5.3-6.9C3.5 11 5.6 7 9 7c1.6 0 2.6.9 3.8.9 1.2 0 2.2-1 4.1-1 1.4 0 2.7.7 3.6 2.3z"/>',
+    linux: '<path fill="currentColor" d="M12 1.5c-3.8 0-5.5 3.2-5.5 6.5 0 1.8-.7 3.4-2.5 6.1-1.4 2.2-1.8 3.9-.8 5.1.4.5 1 .8 1.6.8-.4 1.2.4 2.5 1.7 2.5 1.6 0 3.1-.6 4.3-1.6h2.4c1.2 1 2.7 1.6 4.3 1.6 1.3 0 2.1-1.3 1.7-2.5.6 0 1.2-.3 1.6-.8 1-1.2.6-2.9-.8-5.1-1.8-2.7-2.5-4.3-2.5-6.1 0-3.3-1.7-6.5-5.5-6.5z"/><path class="platform-icon-detail" d="M12 19.3c-2.5 0-4.4-1.5-4.4-3.6 0-1.5 1.2-3.9 2.5-4.8l1.9 1.3 1.9-1.3c1.3.9 2.5 3.3 2.5 4.8 0 2.1-1.9 3.6-4.4 3.6zm-2.1-13a1 1 0 1 1 0 2 1 1 0 0 1 0-2zm4.2 0a1 1 0 1 1 0 2 1 1 0 0 1 0-2zM10.4 9l1.6-.7 1.6.7-1.6 1z"/>'
+  };
+  function platformIcon(key) {
+    return '<svg class="platform-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false">' + PLATFORM_ICONS[key] + '</svg>';
+  }
   var GROUPS = [
-    { key: 'plat', label: '플랫폼', multi: true, opts: [['win', '윈도우'], ['mac', '맥'], ['linux', '리눅스']] },
+    { key: 'plat', label: '플랫폼', multi: true, opts: PLATFORMS },
     { key: 'deck', label: '스팀덱', opts: [['', '전체'], ['3', '인증'], ['2', '플레이 가능 이상']] },
     { key: 'ko', label: '한국어', opts: [['', '전체'],
       ['1', '공식 한국어', '스팀 공식 언어 목록에 한국어가 있는 게임 + 큐레이터가 게임 안 공식 한국어를 확인한 게임'],
@@ -257,7 +266,10 @@
     el.groups.innerHTML = GROUPS.map(function (g) {
       return '<div class="group"><span class="glabel">' + g.label + '</span><div class="chips" data-group="' + g.key + '">' +
         (g.multi ? '<button type="button" class="chip" data-v="">전체</button>' : '') +
-        g.opts.map(function (o) { return '<button type="button" class="chip" data-v="' + o[0] + '"' + (o[2] ? ' title="' + o[2] + '"' : '') + '>' + o[1] + '<span class="n"></span></button>'; }).join('') +
+        g.opts.map(function (o) {
+          var icon = g.key === 'plat' ? platformIcon(o[0]) : '';
+          return '<button type="button" class="chip" data-v="' + o[0] + '"' + (o[2] ? ' title="' + o[2] + '"' : '') + '>' + icon + o[1] + '<span class="n"></span></button>';
+        }).join('') +
         '</div></div>';
     }).join('');
 
@@ -508,9 +520,12 @@
   function badges(g) {
     var b = [];
     if (g.ea) b.push('<span class="badge ea" title="스팀 앞서 해보기(얼리 액세스) 게임">앞서 해보기</span>');
-    if (g.pl.indexOf('win') !== -1) b.push('<span class="badge">윈도우</span>');
-    if (g.pl.indexOf('mac') !== -1) b.push('<span class="badge hi">맥</span>');
-    if (g.pl.indexOf('linux') !== -1) b.push('<span class="badge hi">리눅스</span>');
+    PLATFORMS.forEach(function (platform) {
+      var key = platform[0], label = platform[1];
+      if (g.pl.indexOf(key) !== -1) {
+        b.push('<span class="badge platform" role="img" aria-label="' + label + '" title="' + label + '">' + platformIcon(key) + '</span>');
+      }
+    });
     if (g.dk === 3) b.push('<span class="badge hi">덱 인증</span>');
     else if (g.dk === 2) b.push('<span class="badge">덱 가능</span>');
     if (g.kh) b.push('<span class="badge hi" title="큐레이터 확인: 스팀 언어 목록에 없어도 게임 안에서 한국어를 고를 수 있어요">한국어</span>');
