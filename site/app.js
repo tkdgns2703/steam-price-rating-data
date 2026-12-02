@@ -230,7 +230,7 @@
     q: $('q'), tagSel: $('tagSel'), tagPop: $('tagPop'), tagQ: $('tagQ'), tagList: $('tagList'), hideFree: $('hideFree'), hideAdult: $('hideAdult'), results: $('results'), more: $('more'),
     count: $('count'), order: $('order'), empty: $('empty'), facts: $('facts'), searchHint: $('searchHint'),
     pminR: $('pminR'), pmaxR: $('pmaxR'), pmin: $('pmin'), pmax: $('pmax'), priceFill: $('priceFill'), priceLabel: $('priceLabel'),
-    rating: $('rating'), ratingLabel: $('ratingLabel') };
+    rating: $('rating'), ratingLabel: $('ratingLabel'), mobileTools: $('mobileTools'), mobileResults: $('mobileResults'), resultStatus: $('resultStatus') };
   var state = Object.assign({}, DEFAULTS);
   var filtered = [], shown = 0;
   var lastQ = null;
@@ -291,6 +291,44 @@
     readHash();
     bind();
     apply(false);
+  }
+
+  function bindMobileLayout(commitPendingPrice) {
+    var dialog = $('mobileFilters');
+    if (typeof dialog.showModal !== 'function') return;
+    var narrow = window.matchMedia('(max-width: 767px)');
+    var panel = $('filterPanel');
+    var searchHome = $('desktopSearch');
+    var searchBar = $('mobileSearch');
+    var sheet = $('mobileFiltersBody');
+    var opener = $('openFilters');
+
+    function placeControls() {
+      el.mobileTools.hidden = !narrow.matches;
+      searchHome.hidden = narrow.matches;
+      if (narrow.matches) {
+        searchBar.append(el.q);
+        sheet.append(panel);
+      } else {
+        if (dialog.open) dialog.close();
+        searchHome.append(el.q);
+        $('layout').prepend(panel);
+      }
+    }
+
+    opener.addEventListener('click', function () {
+      dialog.returnValue = '';
+      dialog.showModal();
+    });
+    dialog.addEventListener('submit', commitPendingPrice);
+    dialog.addEventListener('close', function () {
+      if (!narrow.matches || dialog.returnValue !== 'results') return;
+      el.resultStatus.focus({ preventScroll: true });
+      el.resultStatus.scrollIntoView({ block: 'start' });
+    });
+    if (narrow.addEventListener) narrow.addEventListener('change', placeControls);
+    else narrow.addListener(placeControls);
+    placeControls();
   }
 
   function readHash() {
@@ -410,6 +448,7 @@
     syncControls(ss);
     if (save !== false) writeHash();
     el.count.textContent = num(filtered.length) + '개';
+    el.mobileResults.textContent = '결과 ' + num(filtered.length) + '개 보기';
     el.order.textContent = (q ? '검색 관련도 순, 같으면 ' : '') + ss.map(function (x) { return KEYS[x.k].label + ' ' + KEYS[x.k].w[x.d === 'desc' ? 0 : 1]; }).join(', 같으면 ');
     el.empty.hidden = filtered.length > 0;
     var allMatch = q ? games.filter(function (g) { return g._m > 0; }).length : 0;
@@ -669,10 +708,21 @@
       state.pmin = a; state.pmax = b;
     }
     var pt;
+    function commitPriceInputs() {
+      clearTimeout(pt);
+      pt = null;
+      change(fromInputs);
+      el.pmin.value = state.pmin || '';
+      el.pmax.value = state.pmax >= 0 ? state.pmax : '';
+    }
     [el.pmin, el.pmax].forEach(function (inp) {
-      inp.addEventListener('input', function () { clearTimeout(pt); pt = setTimeout(function () { change(fromInputs); }, 350); });
-      inp.addEventListener('change', function () { clearTimeout(pt); change(fromInputs); el.pmin.value = state.pmin || ''; el.pmax.value = state.pmax >= 0 ? state.pmax : ''; });
+      inp.addEventListener('input', function () {
+        clearTimeout(pt);
+        pt = setTimeout(function () { pt = null; change(fromInputs); }, 350);
+      });
+      inp.addEventListener('change', commitPriceInputs);
     });
+    bindMobileLayout(function () { if (pt != null) commitPriceInputs(); });
     el.rating.addEventListener('input', function () { change(function () { state.rating = Number(el.rating.value); }); });
 
     el.groups.addEventListener('click', function (e) {
@@ -690,7 +740,23 @@
       });
     });
     var t;
-    el.q.addEventListener('input', function () { clearTimeout(t); t = setTimeout(function () { change(function () { state.q = el.q.value; }); }, 150); });
+    function searchGames() { change(function () { state.q = el.q.value; }); }
+    el.q.addEventListener('input', function () {
+      clearTimeout(t);
+      t = setTimeout(function () {
+        searchGames();
+        if (!el.mobileTools.hidden && el.resultStatus.getBoundingClientRect().top < el.mobileTools.getBoundingClientRect().bottom) {
+          el.resultStatus.scrollIntoView({ block: 'start' });
+        }
+      }, 150);
+    });
+    el.q.addEventListener('keydown', function (e) {
+      if (e.key !== 'Enter' || e.isComposing || el.mobileTools.hidden) return;
+      clearTimeout(t);
+      searchGames();
+      el.q.blur();
+      el.resultStatus.scrollIntoView({ block: 'start' });
+    });
     function addTag(id) {
       change(function () { var s = selTags(); if (s.indexOf(String(id)) === -1) s.push(String(id)); state.tag = s.join(','); });
       el.tagQ.value = ''; tagActive = 0; hideTagList();

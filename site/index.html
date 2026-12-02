@@ -37,8 +37,13 @@
   </div>
 </header>
 
-<main class="wrap layout">
-  <aside class="panel" aria-label="정렬과 필터">
+<div class="wrap mobile-tools" id="mobileTools" hidden>
+  <div id="mobileSearch"></div>
+  <button type="button" class="chip mobile-filter-button" id="openFilters" aria-haspopup="dialog" aria-controls="mobileFilters">정렬 · 필터</button>
+</div>
+
+<main class="wrap layout" id="layout">
+  <aside class="panel" id="filterPanel" aria-label="정렬과 필터">
     <section class="box">
       <h2>정렬</h2>
       <div class="chain" id="chain"></div>
@@ -51,7 +56,7 @@
 
     <section class="box">
       <h2>필터</h2>
-      <input type="search" id="q" class="search" placeholder="게임 이름 (한글, 영문)" autocomplete="off" aria-label="게임 이름 검색">
+      <div id="desktopSearch"><input type="search" id="q" class="search" placeholder="게임 이름 (한글, 영문)" autocomplete="off" enterkeyhint="search" aria-label="게임 이름 검색"></div>
 
       <div class="field">
         <span class="flabel">가격 <b id="priceLabel"></b></span>
@@ -102,7 +107,7 @@
   </aside>
 
   <section class="results">
-    <div class="status">
+    <div class="status" id="resultStatus" tabindex="-1">
       <p><b id="count">…</b><span class="order" id="order">최신 데이터를 불러오는 중이에요</span></p>
       <div class="chips" role="group" aria-label="보기 방식">
         <button type="button" class="chip" data-view="card">카드</button>
@@ -115,6 +120,17 @@
     <p id="empty" class="empty" hidden>조건에 맞는 게임이 없어요. 필터를 하나씩 풀어보세요.</p>
   </section>
 </main>
+
+<dialog class="mobile-filters" id="mobileFilters" aria-labelledby="mobileFiltersTitle">
+  <header class="mobile-filters-head">
+    <h2 id="mobileFiltersTitle">정렬과 필터</h2>
+    <form method="dialog"><button type="submit" class="chip" autofocus>닫기</button></form>
+  </header>
+  <div class="mobile-filters-body" id="mobileFiltersBody"></div>
+  <form method="dialog" class="mobile-filters-foot">
+    <button type="submit" class="chip mobile-filter-button" id="mobileResults" value="results">결과 보기</button>
+  </form>
+</dialog>
 
 <footer class="wrap foot">가격과 평가는 수집 시점의 스팀 한국 스토어 기준이에요. 평가는 스팀 상점이 보여주는 영어 리뷰 점수이며, 구매 전 스팀에서 한 번 더 확인하세요. 역대 최저가 출처: <a href="https://isthereanydeal.com/" target="_blank" rel="noopener">IsThereAnyDeal</a>. 유저 한글 패치 출처: 스팀 큐레이터와 <a href="https://hanpe.net/" target="_blank" rel="noopener">한패</a>. 게임 이미지는 각 권리자의 소유입니다. <a href="https://commons.wikimedia.org/wiki/File:NewTux.svg" target="_blank" rel="noopener">Tux 아이콘 제작 gg3po · Larry Ewing · The GIMP</a></footer>
 <script src="app.js"></script>
