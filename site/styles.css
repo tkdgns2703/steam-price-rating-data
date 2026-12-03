@@ -218,8 +218,7 @@ html:has(.recommend-dialog[open]) { overflow: hidden; }
 .recommend-result-head h3 { font-size: 1.05rem; }
 .recommend-body { overflow: auto; overscroll-behavior: contain; padding: 1.25rem; }
 #recommendQuiz:not([hidden]) { display: grid; gap: 0.9rem; }
-.recommend-progress { display: grid; grid-template-columns: auto minmax(0, 1fr); align-items: center; gap: 0.8rem; color: var(--muted); font-size: 0.85rem; }
-.recommend-progress progress { width: 100%; height: 0.45rem; accent-color: var(--sticker); }
+#recommendStep { color: var(--muted); font-size: 0.875rem; }
 #recommendQuestion { margin: 0; font-size: clamp(1.2rem, 4vw, 1.55rem); line-height: 1.35; }
 #recommendGenreHint { margin: 0 0 0.65rem; color: var(--muted); font-size: 0.9rem; }
 .recommend-genres { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0.5rem; }
@@ -236,6 +235,16 @@ html:has(.recommend-dialog[open]) { overflow: hidden; }
 #recommendUseGenres { margin-top: 0.8rem; }
 #recommendPcDeviceNote { margin: 0.3rem 0 0; color: var(--muted); font-size: 0.9rem; }
 .recommend-answers, .recommend-nav { display: flex; flex-wrap: wrap; gap: 0.5rem; }
+.recommend-answers .chip { white-space: normal; text-align: left; }
+.recommend-topics { border-top: 1px solid var(--line); }
+.recommend-topics summary { min-height: 44px; align-content: center; color: var(--muted); cursor: pointer; }
+.recommend-topics ul { display: grid; gap: 0.4rem; padding: 0; margin: 0; list-style: none; }
+.recommend-topics button {
+  width: 100%; min-height: 44px; padding: 0.5rem 0.7rem; text-align: left;
+  background: var(--panel); border: 1px solid var(--line); border-radius: 8px; cursor: pointer;
+}
+.recommend-topics button:hover { border-color: var(--sticker); }
+.recommend-topics button span { color: var(--muted); margin-left: 0.4rem; }
 .recommend-answers:empty, .recommend-nav:not(:has(> :not([hidden]))) { display: none; }
 .recommend-nav:has(> :not([hidden])) { padding-top: 0.25rem; }
 .recommend-nav .chip { background: transparent; border-color: var(--line); }

@@ -22,7 +22,7 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Black+Han+Sans&display=swap">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
-<link rel="stylesheet" href="styles.css?v=25">
+<link rel="stylesheet" href="styles.css?v=26">
 </head>
 <body>
 <header class="hero wrap">
@@ -142,10 +142,7 @@
   </header>
   <div class="recommend-body" id="recommendBody">
     <section id="recommendQuiz" aria-labelledby="recommendQuestion">
-      <div class="recommend-progress">
-        <span id="recommendStep"></span>
-        <progress id="recommendProgress" max="8" value="1" aria-label="추천 질문 진행률"></progress>
-      </div>
+      <div id="recommendStep"></div>
       <h3 id="recommendQuestion" tabindex="-1"></h3>
       <div id="recommendGenres" hidden>
         <p id="recommendGenreHint">괄호 속 대표작을 참고해 관심 있는 항목을 골라보세요. 여러 개 선택할 수 있어요.</p>
@@ -157,6 +154,10 @@
         <p id="recommendPcDeviceNote" hidden>PC 온라인 추천은 윈도우 기준이에요.</p>
       </div>
       <div class="recommend-answers" id="recommendAnswers"></div>
+      <details id="recommendTopics" class="recommend-topics" hidden>
+        <summary>다른 질문 보기</summary>
+        <ul id="recommendTopicList"></ul>
+      </details>
       <div class="recommend-nav">
         <button type="button" class="chip" id="recommendPrevious" hidden>이전 질문</button>
         <button type="button" class="chip" id="recommendFinish" hidden>지금 추천 보기</button>
@@ -181,6 +182,6 @@
 </dialog>
 
 <footer class="wrap foot">가격과 평가는 수집 시점의 스팀 한국 스토어 기준이에요. 평가는 스팀 상점이 보여주는 영어 리뷰 점수이며, 구매 전 스팀에서 한 번 더 확인하세요. 역대 최저가 출처: <a href="https://isthereanydeal.com/" target="_blank" rel="noopener">IsThereAnyDeal</a>. 유저 한글 패치 출처: 스팀 큐레이터와 <a href="https://hanpe.net/" target="_blank" rel="noopener">한패</a>. 게임 이미지는 각 권리자의 소유입니다. <a href="https://commons.wikimedia.org/wiki/File:NewTux.svg" target="_blank" rel="noopener">Tux 아이콘 제작 gg3po · Larry Ewing · The GIMP</a></footer>
-<script src="app.js?v=26"></script>
+<script src="app.js?v=27"></script>
 </body>
 </html>

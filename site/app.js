@@ -644,73 +644,147 @@
     var dialog = $('recommendDialog');
     if (typeof dialog.showModal !== 'function') return;
 
+    var genres = [
+      ['액션', '세키로, 둠 이터널', '액션,슈팅,1인칭 슈팅,격투,핵 앤 슬래시'],
+      ['전략', '문명 6, 엑스컴 2', '전략,실시간 전략,턴제 전략,턴제 전술,타워 디펜스'],
+      ['공포', '바이오하자드 7, 파스모포비아', '공포,심리적 공포,생존 공포'],
+      ['RPG', '엘든 링, 발더스 게이트 3', 'RPG,JRPG,CRPG,액션 RPG,전술 RPG,장비 기반'],
+      ['모험', '노 맨즈 스카이, 서브노티카', '어드벤처,탐험,오픈 월드,오픈 월드 생존 제작'],
+      ['시뮬레이션', '시티즈: 스카이라인, 플래닛 주', '시뮬레이션,경영,생활 시뮬레이션,농장 시뮬레이션,도시 건설,가게 운영,자동화'],
+      ['퍼즐', '포탈 2, 바바 이즈 유', '퍼즐,추리,퍼즐 플랫폼,방 탈출,숨은 그림 및 물체'],
+      ['생존', '발헤임, 러스트', '생존,크래프팅,오픈 월드 생존 제작,자원관리'],
+      ['캐주얼', '스타듀 밸리, 언패킹', '캐주얼,릴랙싱,아늑함,농장 시뮬레이션,생활 시뮬레이션']
+    ].map(function (entry) { return { label: entry[0], examples: entry[1], tags: tagSet(entry[2]) }; });
+
     var questions = [
-      ['액션', '세키로, 둠 이터널', '빠른 액션이나 전투가 끌려요?', '액션,슈팅,1인칭 슈팅,격투,핵 앤 슬래시'],
-      ['전략', '문명 6, 엑스컴 2', '전략을 짜고 전술을 시험하는 게임이 좋아요?', '전략,실시간 전략,턴제 전략,턴제 전술,타워 디펜스'],
-      ['공포', '바이오하자드 7, 파스모포비아', '공포 분위기가 있는 게임도 좋아요?', '공포,심리적 공포,생존 공포'],
-      ['RPG', '엘든 링, 발더스 게이트 3', '캐릭터를 키우거나 장비를 맞추는 재미가 있으면 좋아요?', 'RPG,JRPG,CRPG,액션 RPG,전술 RPG,장비 기반'],
-      ['모험', '노 맨즈 스카이, 서브노티카', '넓은 세계를 돌아다니며 탐험하고 싶어요?', '어드벤처,탐험,오픈 월드,오픈 월드 생존 제작'],
-      ['시뮬레이션', '시티즈: 스카이라인, 플래닛 주', '농장이나 도시, 가게를 꾸리고 운영하고 싶어요?', '시뮬레이션,경영,생활 시뮬레이션,농장 시뮬레이션,도시 건설,가게 운영,자동화'],
-      ['퍼즐', '포탈 2, 바바 이즈 유', '단서를 모으거나 퍼즐을 푸는 재미를 원해요?', '퍼즐,추리,퍼즐 플랫폼,방 탈출,숨은 그림 및 물체'],
-      ['생존', '발헤임, 러스트', '자원을 모아 만들고 살아남는 게임이 끌려요?', '생존,크래프팅,오픈 월드 생존 제작,자원관리'],
-      ['캐주얼', '스타듀 밸리, 언패킹', '가볍게 쉬어갈 수 있는 게임이 좋아요?', '캐주얼,휴식,힐링,농장 시뮬레이션,생활 시뮬레이션'],
-      ['스토리', '', '이야기가 중심인 게임이 끌려요?', '풍부한 스토리,쌍방향 소설,비주얼 노벨,자신이 선택하는 모험'],
-      ['플랫포머', '', '점프와 이동을 정교하게 조작하는 게임이 끌려요?', '2D 플랫폼,3D 플랫폼,정밀 플랫폼,플랫폼'],
-      ['로그라이크', '', '매번 달라지는 판에 여러 번 도전하고 싶어요?', '로그라이크,로그라이트,액션 로그라이크,로그라이크 덱빌딩,로그라이크 덱 빌딩'],
-      ['협동', '', '친구와 협동할 수 있으면 좋아요?', '협동,온라인 협동,로컬 협동,협동 캠페인'],
-      ['스포츠', '', '축구처럼 직접 승부를 겨루는 스포츠 게임이 좋아요?', '스포츠,축구']
-    ].map(function (question) {
-      return {
-        label: question[0], examples: question[1], text: question[2],
-        tags: tagSet(question[3])
-      };
-    });
-    var routes = [
-      ['액션', '액션은 어떤 전투가 더 끌려요?',
-        ['가까이 붙어서 싸우기', '칼싸움,핵 앤 슬래시,격투,비뎀업,소울라이크', '반격 타이밍을 익혀 어려운 전투를 깨는 재미도 좋아요?', '소울라이크,보스 러시,초고난도', '도전적인 전투'],
-        ['총으로 조준해서 싸우기', '슈팅,1인칭 슈팅,3인칭 슈팅', '팀을 짜서 다른 플레이어와 총격전을 벌이는 것도 좋아요?', 'PvP,팀 기반,경쟁', '팀 대전']],
-      ['전략', '전략 게임에서 어떻게 지휘하고 싶어요?',
-        ['한 턴씩 생각하기', '턴제 전략,턴제 전술,턴제 전투,턴제', '도시나 문명을 키우면서 길게 판을 짜는 게임도 좋아요?', '4X,도시 건설,외교', '문명·도시 운영'],
-        ['실시간으로 지휘하기', '실시간 전략,실시간 전술,액션 RTS,일시 정지 가능한 실시간', '전투 중에 기지를 짓고 병력까지 생산하고 싶어요?', '기지 건설,자원관리,건설', '기지·병력 생산']],
-      ['공포', '어떤 종류의 공포가 더 끌려요?',
-        ['쫓기면서 살아남기', '생존 공포,생존,좀비', '부족한 탄약이나 물자를 아끼면서 탈출하고 싶어요?', '자원관리,인벤토리 관리,좀비', '물자 관리'],
-        ['분위기와 심리적 긴장', '심리적 공포,분위기 있는,초자연,러브크래프트', '직접 싸우기보다 단서를 모아 미스터리를 푸는 쪽이 좋아요?', '미스터리,추리,수사,퍼즐', '공포 미스터리']],
-      ['RPG', 'RPG에서 어떤 재미를 더 기대해요?',
-        ['직접 싸우고 장비 맞추기', '액션 RPG,장비 기반,파밍', '실시간 전투에서 회피나 반격을 연습하는 것도 좋아요?', '소울라이크,보스 러시,초고난도', '회피·반격'],
-        ['동료와 이야기 쌓기', '파티 기반 RPG,풍부한 스토리,CRPG,JRPG', '내 선택에 따라 이야기나 결말이 달라지는 게 좋아요?', '선택의 중요성,복수 결말,자신이 선택하는 모험', '선택과 결말']],
-      ['모험', '모험을 할 때 어떤 방식이 좋아요?',
-        ['길을 정하지 않고 탐험하기', '오픈 월드,샌드박스,비선형', '탐험하면서 자원을 모아 장비나 거점을 만들고 싶어요?', '크래프팅,기지 건설,오픈 월드 생존 제작', '제작과 거점'],
-        ['이야기를 따라가며 탐험하기', '풍부한 스토리,내러티브,선형', '곳곳을 조사해 숨은 단서를 발견하는 것도 좋아요?', '수사,미스터리,추리,포인트 앤드 클릭', '단서 조사']],
-      ['시뮬레이션', '어떤 걸 운영해보고 싶어요?',
-        ['도시나 시설 운영하기', '도시 건설,경영,경제,가게 운영', '생산 라인을 짜서 자원이 자동으로 돌아가게 하고 싶어요?', '자동화,자원관리,인벤토리 관리', '생산 자동화'],
-        ['농장이나 일상 꾸미기', '농장 시뮬레이션,생활 시뮬레이션,농업', '정해진 목표 없이 천천히 꾸미는 쪽이 좋아요?', '릴랙싱,아늑함,장식', '느긋하게 꾸미기']],
-      ['퍼즐', '어떤 퍼즐이 더 끌려요?',
-        ['규칙을 찾고 조작하기', '논리,물리,퍼즐 플랫폼', '생각뿐 아니라 점프나 움직임 타이밍도 맞추고 싶어요?', '퍼즐 플랫폼,정밀 플랫폼,시간 조작', '조작 퍼즐'],
-        ['단서를 모아 사건 풀기', '추리,수사,미스터리,방 탈출', '방이나 현장을 직접 뒤져서 단서를 찾고 싶어요?', '방 탈출,숨은 그림 및 물체,포인트 앤드 클릭', '현장 조사']],
-      ['생존', '살아남는 과정에서 뭐가 더 중요해요?',
-        ['채집하고 기지 만들기', '크래프팅,기지 건설,오픈 월드 생존 제작', '친구와 역할을 나눠 함께 거점을 키우고 싶어요?', '협동,온라인 협동', '협동 건설'],
-        ['위험한 적과 버티기', '생존 공포,좀비,배틀 로얄,약탈 슈팅,PvP', '다른 플레이어와 자원이나 장비를 두고 경쟁하고 싶어요?', 'PvP,배틀 로얄,경쟁,익스트랙션 슈터', '생존 경쟁']],
-      ['캐주얼', '쉬는 시간에 뭘 해보고 싶어요?',
-        ['느긋하게 꾸미기', '릴랙싱,아늑함,장식,생활 시뮬레이션', '농장이나 동물을 돌보면서 천천히 진행하는 것도 좋아요?', '농장 시뮬레이션,농업,동물', '농장과 동물'],
-        ['짧게 한 판씩 즐기기', '아케이드,미니게임,파티 게임,매치 3', '친구나 가족이 바로 합류해서 같이 할 수 있으면 좋아요?', '로컬 협동,로컬 멀티플레이어,파티 게임', '로컬 멀티플레이']],
-      ['PC 온라인', 'PC 온라인에서 어떤 플레이를 하고 싶어요?',
-        ['캐릭터 키우기', 'RPG,액션 RPG,MMORPG', '던전을 돌며 실시간으로 전투하는 쪽이 좋아요?', '액션 RPG', '던전 전투'],
-        ['팀을 짜서 대전하기', '스포츠,PvP,경쟁', '축구 경기보다 총격전이 더 끌려요?', '1인칭 슈팅', '총격전']]
+      ['전투 방식', '액션', '어떤 전투 방식이 끌려요?',
+        ['가까이 붙어서 싸우기', '칼싸움,핵 앤 슬래시,격투,비뎀업,소울라이크'],
+        ['총으로 조준해서 싸우기', '슈팅,1인칭 슈팅,3인칭 슈팅'],
+        ['들키지 않고 잠입하기', '잠입,암살,첩보 활동']],
+      ['근접 전투', ['액션', '칼싸움,핵 앤 슬래시,격투,비뎀업,소울라이크'], '근접 전투에서 무엇을 즐기고 싶어요?',
+        ['강한 보스의 패턴 익히기', '소울라이크,보스 러시'],
+        ['여러 적을 연속기로 쓸어내기', '핵 앤 슬래시,비뎀업,무쌍'],
+        ['일대일로 기술 겨루기', '격투,2D 격투,3D 격투']],
+      ['총격전 유형', ['액션', '슈팅,1인칭 슈팅,3인칭 슈팅'], '어떤 총격전이 더 재밌을 것 같아요?',
+        ['혼자 캠페인 진행하기', '싱글 플레이어,풍부한 스토리'],
+        ['친구와 함께 적 상대하기', '온라인 협동,협동 캠페인,PvE'],
+        ['팀을 짜서 다른 사람과 대전', 'PvP,팀 기반,경쟁']],
+      ['잠입 방식', ['액션', '잠입,암살,첩보 활동'], '잠입할 때 어떤 방식이 좋아요?',
+        ['숨은 길로 조용히 통과하기', '잠입,탐험,비선형'],
+        ['목표를 추적하고 타이밍 잡기', '암살,사냥,저격수'],
+        ['도구나 환경을 이용해 돌파하기', '몰입형 시뮬레이션,해킹,물리']],
+      ['전투 방식', 'RPG', '어떻게 싸우는 RPG가 좋아요?',
+        ['직접 조작하는 실시간 전투', '액션 RPG,소울라이크,핵 앤 슬래시'],
+        ['한 수씩 생각하는 턴제 전투', '턴제,턴제 전술,턴제 전투,전술 RPG'],
+        ['동료를 조합해 전투', '파티 기반 RPG,클래스 기반']],
+      ['진행 방식', '전략', '전략 게임에서 어떻게 지휘하고 싶어요?',
+        ['한 턴씩 계획하기', '턴제 전략,턴제 전술,턴제 전투'],
+        ['실시간으로 지휘하기', '실시간 전략,실시간 전술,액션 RTS'],
+        ['길목을 설계해서 방어하기', '타워 디펜스']],
+      ['전략의 규모', '전략', '전략 게임에서 무엇을 움직이고 싶어요?',
+        ['소규모 분대', '턴제 전술,실시간 전술,전술 RPG'],
+        ['기지와 병력', '기지 건설,실시간 전략,자원관리'],
+        ['국가와 문명', '4X,대전략,외교,정치 시뮬레이션']],
+      ['턴제 전략 유형', ['전략', '턴제 전략,턴제 전술,턴제 전투'], '턴마다 어떤 결정을 하고 싶어요?',
+        ['한 칸씩 움직여 전술 세우기', '턴제 전술,그리드 기반 움직임,육각형 그리드'],
+        ['도시와 외교를 함께 관리하기', '4X,도시 건설,외교'],
+        ['카드를 조합해 수를 읽기', '덱빌딩,카드 게임,카드 배틀']],
+      ['실시간 지휘 유형', ['전략', '실시간 전략,실시간 전술,액션 RTS'], '실시간 지휘에서 뭘 해보고 싶어요?',
+        ['기지를 짓고 병력 생산하기', '기지 건설,건설,자원관리'],
+        ['주어진 병력으로 전술 짜기', '실시간 전술,군사,전쟁 게임'],
+        ['멈춰서 작전을 정리하며 진행하기', '일시 정지 가능한 실시간']],
+      ['분위기', '공포', '어떤 종류의 공포가 더 끌려요?',
+        ['쫓기면서 살아남기', '생존 공포,생존,좀비'],
+        ['심리적으로 조여 오는 분위기', '심리적 공포,분위기 있는,러브크래프트'],
+        ['괴현상의 단서 모으기', '미스터리,수사,추리,초자연']],
+      ['진행 방식', '공포', '공포 게임에서 무엇을 하고 싶어요?',
+        ['물자를 모아 살아남기', '생존 공포,자원관리,인벤토리 관리'],
+        ['조사하고 탈출하기', '수사,추리,방 탈출,퍼즐'],
+        ['팀으로 괴현상에 맞서기', '협동,온라인 협동']],
+      ['성장 방식', 'RPG', '캐릭터를 키울 때 뭐가 제일 재밌어요?',
+        ['장비를 모아 강해지기', '장비 기반,파밍,약탈'],
+        ['파티와 역할 조합하기', '파티 기반 RPG,클래스 기반,전술 RPG'],
+        ['직접 캐릭터 꾸미기', '캐릭터 커스터마이즈,캐릭터 액션 게임']],
+      ['탐험 방식', '모험', '새로운 세계를 어떻게 돌아보고 싶어요?',
+        ['지도에서 길을 직접 고르기', '오픈 월드,비선형,샌드박스'],
+        ['이야기를 따라 새로운 장소 가기', '풍부한 스토리,내러티브,선형'],
+        ['작은 공간의 비밀을 캐기', '미스터리,수사,포인트 앤드 클릭']],
+      ['운영 대상', '시뮬레이션', '어떤 걸 운영해보고 싶어요?',
+        ['도시나 시설', '도시 건설,경영,경제,개척 시뮬레이션'],
+        ['농장이나 가게', '농장 시뮬레이션,농업,가게 운영'],
+        ['공장과 생산 라인', '자동화,자원관리,건설'],
+        ['차량이나 탈것', '운전,자동차 시뮬레이션,우주 시뮬레이션,기차']],
+      ['퍼즐 방식', '퍼즐', '어떤 식으로 퍼즐을 풀고 싶어요?',
+        ['규칙을 찾고 머리 쓰기', '논리,추상적,낱말 게임'],
+        ['점프나 타이밍 맞추기', '퍼즐 플랫폼,정밀 플랫폼,시간 조작,물리'],
+        ['단서를 모아 사건 풀기', '추리,수사,미스터리,방 탈출']],
+      ['생존 방식', '생존', '어떤 식으로 살아남고 싶어요?',
+        ['모으고 만들어 거점 키우기', '크래프팅,기지 건설,오픈 월드 생존 제작'],
+        ['괴물이나 환경에서 버티기', '생존 공포,좀비,포스트아포칼립스'],
+        ['다른 플레이어와 경쟁하기', 'PvP,배틀 로얄,약탈 슈팅']],
+      ['플레이 흐름', '캐주얼', '쉬는 시간에 뭘 하고 싶어요?',
+        ['느긋하게 꾸미기', '릴랙싱,아늑함,장식,생활 시뮬레이션'],
+        ['짧게 한 판 즐기기', '아케이드,미니게임,매치 3'],
+        ['모아 놓고 조금씩 키우기', '생명체 수집,인크리멘탈,아이들러']],
+      ['플레이 방식', 'PC 온라인', 'PC 온라인에서 무엇을 하고 싶어요?',
+        ['캐릭터 키우기', 'RPG,액션 RPG,MMORPG'],
+        ['축구 경기하기', '스포츠,축구'],
+        ['팀을 짜서 총격전', '1인칭 슈팅']],
+      ['성장 방식', 'PC 온라인', 'PC 온라인에서 어떤 성장 방식이 끌려요?',
+        ['던전을 돌며 전투하기', '액션 RPG'],
+        ['월드를 돌아다니며 레벨 올리기', 'MMORPG']],
+      ['함께 하는 방식', '', '누구와 어떻게 플레이할까요?',
+        ['혼자 몰입하기', '싱글 플레이어'],
+        ['친구와 온라인 협동', '온라인 협동,협동 캠페인'],
+        ['한 화면에서 같이 하기', '로컬 협동,로컬 멀티플레이어,분할 화면'],
+        ['다른 플레이어와 대전', 'PvP,경쟁,e스포츠']],
+      ['난이도', '', '어느 정도 도전을 원해요?',
+        ['편하게 쉬면서 하기', '릴랙싱,아늑함,캐주얼'],
+        ['어려운 패턴을 익혀 돌파', '초고난도,소울라이크,보스 러시,퍼마 데스'],
+        ['조작보다 생각으로 풀기', '논리,턴제 전술,추리']],
+      ['플레이 흐름', '', '한 번 켜면 어떻게 플레이하고 싶어요?',
+        ['짧게 한 판 즐기기', '아케이드,시간 공격,미니게임,단편'],
+        ['매번 다른 판에 도전', '로그라이크,로그라이트,절차적 생성,리플레이 가치'],
+        ['하나의 세계를 오래 키우기', '샌드박스,오픈 월드,장비 기반,크래프팅']],
+      ['이야기', '', '이야기에서 어떤 재미를 원해요?',
+        ['인물과 대화에 몰입하기', '풍부한 스토리,대화,감성적,비주얼 노벨'],
+        ['내 선택으로 결말 바꾸기', '선택의 중요성,복수 결말,자신이 선택하는 모험'],
+        ['숨은 사건과 비밀 알아내기', '미스터리,추리,수사']],
+      ['세계관', '', '어떤 배경의 게임이 끌려요?',
+        ['마법·판타지 세계', '판타지,마법,신화,다크 판타지'],
+        ['미래·우주 세계', '공상과학,미래적,우주,사이버펑크'],
+        ['현실·역사를 닮은 곳', '현대,역사,현실적,중세']],
+      ['화면과 시점', '', '어떤 화면으로 플레이하고 싶어요?',
+        ['캐릭터의 눈으로 보기', '1인칭,1인칭 슈팅'],
+        ['뒤에서 캐릭터를 보며 조작', '3인칭,3인칭 슈팅'],
+        ['위에서 전체를 보기', '탑다운,아이소메트릭'],
+        ['옆으로 진행하는 2D', '2D 플랫폼,횡스크롤']],
+      ['분위기', '', '게임의 분위기는 어떤 쪽이 좋아요?',
+        ['따뜻하고 편안하게', '아늑함,릴랙싱,귀여운'],
+        ['진지하고 긴장되게', '스릴러,어두운,심리적 공포'],
+        ['가볍고 웃기게', '코미디,유머,패러디']],
+      ['가격', '', '스팀에서 어떤 가격대를 먼저 보고 싶어요?',
+        ['무료부터', function (game) { return game.p === 0; }],
+        ['유료 1만 원 이하', function (game) { return game.p > 0 && game.p <= 10000; }],
+        ['1만 원 초과~3만 원', function (game) { return game.p > 10000 && game.p <= 30000; }],
+        ['3만 원 초과', function (game) { return game.p > 30000; }]],
+      ['제외할 요소', '', '추천에서 어떤 요소를 빼고 싶어요?',
+        ['공포·깜짝 연출 빼기', '공포,심리적 공포,깜놀'],
+        ['다른 플레이어와 대전 빼기', 'PvP,경쟁,e스포츠'],
+        ['높은 난이도 빼기', '초고난도,소울라이크,퍼마 데스']]
     ].map(function (entry) {
-      var genre = questions.find(function (question) { return question.label === entry[0]; });
-      var scope = genre
-        ? function (game) { return !game.officialUrl && hasTag(game, genre); }
-        : function (game) { return !!game.officialUrl; };
+      var scope = Array.isArray(entry[1]) ? entry[1] : [entry[1]];
+      var genre = genres.find(function (item) { return item.label === scope[0]; });
       return {
-        genre: genre, text: entry[1], scope: scope,
-        options: entry.slice(2).map(function (choice) {
-          var option = { label: choice[0], tags: tagSet(choice[1]), scope: scope };
-          option.followup = {
-            text: choice[2], tags: tagSet(choice[3]), label: choice[4],
-            scope: function (game) { return matchesRule(game, option); }
-          };
-          return option;
-        })
+        topic: entry[0], text: entry[2], genre: genre, online: scope[0] === 'PC 온라인',
+        context: scope[1] ? { tags: tagSet(scope[1]) } : null,
+        steam: entry[0] === '가격', exclude: entry[0] === '제외할 요소',
+        options: entry.slice(3).map(function (choice) {
+          return typeof choice[1] === 'function'
+            ? { label: choice[0], match: choice[1] }
+            : { label: choice[0], tags: tagSet(choice[1]) };
+        }),
+        profiles: new WeakMap()
       };
     });
     var pcGames = [
@@ -733,15 +807,15 @@
     ];
     var maxQuestions = 6, batch = 4, maxPerBand = 12;
     var opener = $('openRecommend'), body = $('recommendBody'), quiz = $('recommendQuiz');
-    var stepLabel = $('recommendStep'), progress = $('recommendProgress'), questionHeading = $('recommendQuestion');
+    var stepLabel = $('recommendStep'), questionHeading = $('recommendQuestion');
     var genrePanel = $('recommendGenres'), genreList = $('recommendGenreList'), useGenres = $('recommendUseGenres');
     var devicePanel = $('recommendDevice'), korean = $('recommendKorean'), pcDeviceNote = $('recommendPcDeviceNote');
     var answers = $('recommendAnswers'), previous = $('recommendPrevious');
+    var topics = $('recommendTopics'), topicList = $('recommendTopicList');
     var finish = $('recommendFinish'), results = $('recommendResults'), bands = $('recommendBands');
     var summary = $('recommendSummary'), empty = $('recommendEmpty'), pcResults = $('recommendPcResults');
-    var history = [], step = 'genres', device = '', activeQuestion = null;
-    genreList.innerHTML = questions.map(function (question, index) {
-      if (!question.examples) return '';
+    var history = [], step = 'genres', device = '', offers = [], activeQuestion = null;
+    genreList.innerHTML = genres.map(function (question, index) {
       return '<label class="recommend-genre"><input type="checkbox" value="' + index + '"><span><strong>' +
         esc(question.label) + '</strong> <span>(' + esc(question.examples) + ')</span></span></label>';
     }).join('') + '<label class="recommend-genre recommend-genre-online"><input type="checkbox" id="recommendPcOnline">' +
@@ -758,77 +832,158 @@
       return game.t.some(function (tag) { return question.tags.has(tag); });
     }
 
-    function matchesRule(game, rule) {
-      return (!rule.scope || rule.scope(game)) && hasTag(game, rule);
-    }
-
     function selectedGenres() {
-      return genreChoices.filter(function (choice) { return choice.checked; }).map(function (choice) { return questions[Number(choice.value)]; });
+      return genreChoices.filter(function (choice) { return choice.checked; }).map(function (choice) { return genres[Number(choice.value)]; });
     }
 
-    function candidates() {
-      var genres = selectedGenres();
-      var rejected = [], liked = [];
-      history.forEach(function (answer) {
-        if (answer.value === 'no') rejected.push(answer.question);
-        if (answer.value === 'yes') liked.push(answer.question);
-        if (answer.question.options && answer.value !== 'skip') liked.push(answer.question.options[Number(answer.value)]);
-      });
+    function profile(question, game) {
+      var cached = question.profiles.get(game);
+      if (cached !== undefined) return cached;
+      var online = !!game.officialUrl, mask = -1;
+      var inScope = question.online ? online : !((question.steam || question.genre) && online) &&
+        (!question.genre || hasTag(game, question.genre));
+      if (inScope && (!question.context || hasTag(game, question.context))) {
+        mask = question.options.reduce(function (bits, option, index) {
+          var match = option.match ? option.match(game) : hasTag(game, option);
+          return match ? bits | (1 << index) : bits;
+        }, 0);
+      }
+      question.profiles.set(game, mask);
+      return mask;
+    }
+
+    function candidates(selection) {
+      var catalog = selection.length || !pcOnline.checked ? games : [];
+      if (pcOnline.checked) catalog = catalog.concat(pcGames);
       var pool = [];
-      var steamGames = genres.length || !pcOnline.checked ? games : [];
-      var catalog = pcOnline.checked ? steamGames.concat(pcGames) : steamGames;
       catalog.forEach(function (game) {
         if (state.hideAdult && game.adult) return;
         if (device === 'deck' ? !optOk(game, 'deck', '2') : device && !optOk(game, 'plat', device)) return;
         if (korean.checked && !optOk(game, 'ko', '2')) return;
-        if (rejected.some(function (question) { return matchesRule(game, question); })) return;
-        var selectedMatches = genres.filter(function (genre) { return hasTag(game, genre); });
-        if (!game.officialUrl && genres.length && !selectedMatches.length) return;
-        var matches = liked.filter(function (question) { return matchesRule(game, question); });
-        var fit = 0.65 * matches.length;
+        var genreMatches = selection.filter(function (genre) { return hasTag(game, genre); });
+        if (!game.officialUrl && selection.length && !genreMatches.length) return;
+
+        var fit = 0, reasons = [];
+        for (var answer of history) {
+          if (answer.choice === null) continue;
+          var question = answer.offer.question;
+          var traits = profile(question, game);
+          if (traits < 0) continue;
+          var selected = traits & (1 << answer.choice);
+          if (question.exclude) {
+            if (selected) return;
+          } else if (!question.steam) {
+            if (selected) {
+              fit += 0.8;
+              reasons.push(question.options[answer.choice].label);
+            } else if (traits & answer.offer.mask) {
+              fit -= 0.25;
+            }
+          }
+        }
         var quality = 0.88 * (game.rs || 0) + 0.12 * (game.d || 0) / 100;
         pool.push({
           game: game, fit: fit, score: fit + quality,
-          reasons: matches.concat(selectedMatches).map(function (question) { return question.label; })
+          reasons: reasons.concat(genreMatches.map(function (genre) { return genre.label; }))
         });
       });
       return pool;
     }
 
-    function nextQuestion(pool) {
-      var asked = new Set(history.map(function (answer) { return answer.question; }));
-      var last = history[history.length - 1];
-      if (last && last.question.options && last.value !== 'skip') {
-        var followup = last.question.options[Number(last.value)].followup;
-        var focused = pool.filter(function (item) { return followup.scope(item.game); });
-        if (focused.some(function (item) { return hasTag(item.game, followup); }) &&
-            focused.some(function (item) { return !hasTag(item.game, followup); })) return followup;
-      }
-      var genres = selectedGenres();
-      if (genres.length || pcOnline.checked) {
-        return routes.find(function (route) {
-          if (asked.has(route) || (route.genre ? !genres.includes(route.genre) : !pcOnline.checked)) return false;
-          var scoped = pool.filter(function (item) { return route.scope(item.game); });
-          return route.options.every(function (option, index) {
-            var alternative = route.options[1 - index];
-            return scoped.some(function (item) { return hasTag(item.game, option) && !hasTag(item.game, alternative); });
+    function questionOffer(question, pool) {
+      var patterns = Array(1 << question.options.length).fill(0), total = 0;
+      pool.forEach(function (item) {
+        var traits = profile(question, item.game);
+        if (traits < 0) return;
+        var weight = Math.exp(Math.min(3, item.fit));
+        patterns[traits] += weight;
+        total += weight;
+      });
+      if (!total) return null;
+
+      var signatures = new Set(), score = 0;
+      var choices = question.options.map(function (option, index) {
+        var bit = 1 << index, weight = 0, signature = [];
+        patterns.forEach(function (mass, pattern) {
+          if (mass && (pattern & bit)) { weight += mass; signature.push(pattern); }
+        });
+        var share = weight / total, key = signature.join(',');
+        if (share < 0.05 || signatures.has(key) || (question.exclude && share > 0.9)) return -1;
+        signatures.add(key);
+        if (question.exclude) score = Math.max(score, 3 * share * (1 - share));
+        return index;
+      }).filter(function (index) { return index >= 0; });
+      if (choices.length < (question.exclude ? 1 : 2)) return null;
+
+      if (!question.exclude) {
+        // A game with several labels contributes a fraction of its weight to each matching option.
+        var buckets = Array(choices.length).fill(0), covered = 0, clear = 0;
+        patterns.forEach(function (weight, pattern) {
+          if (!weight || !pattern) return;
+          var matches = choices.filter(function (index) { return pattern & (1 << index); });
+          if (!matches.length) return;
+          covered += weight;
+          clear += weight / matches.length;
+          choices.forEach(function (index, bucket) {
+            if (pattern & (1 << index)) buckets[bucket] += weight / matches.length;
           });
         });
+        var entropy = buckets.reduce(function (sum, weight) {
+          var share = weight / covered;
+          return share ? sum - share * Math.log(share) : sum;
+        }, 0) / Math.log(choices.length);
+        score = entropy * Math.sqrt(covered / total) * (clear / covered);
       }
-      var weights = pool.map(function (item) { return Math.exp(item.fit); });
-      var total = weights.reduce(function (sum, weight) { return sum + weight; }, 0);
-      var best, bestSplit = 0.05;
-      // A near-even split of the weighted candidates makes either answer informative.
-      questions.forEach(function (question) {
-        if (asked.has(question)) return;
-        var matching = pool.reduce(function (sum, item, i) {
-          return sum + (hasTag(item.game, question) ? weights[i] : 0);
-        }, 0);
-        var share = matching / total;
-        var split = share * (1 - share);
-        if (split > bestSplit) { best = question; bestSplit = split; }
+      if (score < 0.16) return null;
+      return { question: question, choices: choices, mask: choices.reduce(function (bits, index) { return bits | (1 << index); }, 0), score: score };
+    }
+
+    function questionMenu(pool, selection) {
+      var answered = new Set(history.map(function (answer) { return answer.offer.question.topic; }));
+      var last = history.findLast(function (answer) {
+        return answer.choice !== null && !answer.offer.question.steam && !answer.offer.question.exclude;
       });
-      return best;
+      var focus = last ? pool.filter(function (item) {
+        var mask = profile(last.offer.question, item.game);
+        return mask >= 0 && (mask & (1 << last.choice));
+      }) : [];
+      var ranked = questions.filter(function (question) {
+        return !answered.has(question.topic) && (!question.genre || selection.includes(question.genre)) &&
+          (!question.online || pcOnline.checked);
+      }).map(function (question) {
+        var broad = questionOffer(question, pool);
+        if (question.exclude || question.steam) {
+          if (broad) broad.score *= 0.2;
+          return broad;
+        }
+        var specific = focus.length >= 2 ? questionOffer(question, focus) : null;
+        var offer = specific || broad;
+        if (!offer) return null;
+        if (focus.length >= 2) {
+          offer.score = specific ? 0.75 * specific.score + 0.25 * (broad ? broad.score : 0) : broad.score * 0.5;
+        }
+        if (question.context) {
+          var coverage = focus.filter(function (item) { return profile(question, item.game) >= 0; }).length;
+          offer.score *= focus.length ? 0.6 + 1.0 * coverage / focus.length : 0.6;
+        }
+        if (question.genre || question.online) offer.score *= history.length ? 1.15 : 1.8;
+        return offer;
+      }).filter(Boolean);
+      ranked.sort(function (a, b) { return b.score - a.score; });
+      var distinct = ranked.filter(function (offer) {
+        var topic = offer.question.topic;
+        if (answered.has(topic)) return false;
+        answered.add(topic);
+        return true;
+      });
+      var menu = distinct.slice(0, 6);
+      var optional = distinct.filter(function (offer) { return offer.question.exclude || offer.question.steam; });
+      var missing = optional.filter(function (offer) { return !menu.includes(offer); });
+      for (var offer of missing) {
+        var replace = menu.findLastIndex(function (item) { return !optional.includes(item); });
+        if (replace > 0) menu[replace] = offer;
+      }
+      return menu;
     }
 
     function updateGenreButton() {
@@ -837,9 +992,7 @@
     }
 
     function renderQuestion(focus) {
-      var number = step === 'genres' ? 1 : step === 'device' ? 2 : history.length + 3;
-      stepLabel.textContent = '질문 ' + number + ' / ' + (maxQuestions + 2);
-      progress.value = number;
+      stepLabel.textContent = step === 'genres' ? '장르 선택' : step === 'device' ? '플레이 환경' : '취향 질문 ' + (history.length + 1);
       quiz.hidden = false;
       results.hidden = true;
       genrePanel.hidden = step !== 'genres';
@@ -847,6 +1000,8 @@
       pcDeviceNote.hidden = !pcOnline.checked;
       previous.hidden = step === 'genres';
       finish.hidden = step !== 'question';
+      topics.hidden = step !== 'question' || offers.length < 2;
+      topics.open = false;
       if (step === 'genres') {
         questionHeading.textContent = '어떤 장르를 해보고 싶어요?';
         answers.replaceChildren();
@@ -857,15 +1012,16 @@
           return '<button type="button" class="chip" data-answer="' + option[0] + '" aria-pressed="' + (device === option[0]) + '">' + option[1] + '</button>';
         }).join('');
       } else {
-        questionHeading.textContent = activeQuestion.text;
-        var options = activeQuestion.options
-          ? activeQuestion.options.map(function (option, index) {
-            return '<button type="button" class="chip" data-answer="' + index + '">' + esc(option.label) + '</button>';
-          }).join('')
-          : '<button type="button" class="chip recommend-primary" data-answer="yes">좋아요</button>' +
-            '<button type="button" class="chip" data-answer="no">빼주세요</button>';
-        answers.innerHTML = options +
-          '<button type="button" class="chip" data-answer="skip">상관없어요</button>';
+        var question = activeQuestion.question;
+        questionHeading.textContent = question.text;
+        answers.innerHTML = activeQuestion.choices.map(function (index) {
+          return '<button type="button" class="chip" data-answer="' + index + '">' + esc(question.options[index].label) + '</button>';
+        }).join('') + '<button type="button" class="chip ghost" data-answer="skip">상관없어요</button>';
+        topicList.innerHTML = offers.map(function (offer, index) {
+          if (offer === activeQuestion) return '';
+          return '<li><button type="button" data-topic="' + index + '"><strong>' + esc(offer.question.topic) + '</strong> ' +
+            '<span>' + esc(offer.question.text) + '</span></button></li>';
+        }).join('');
       }
       body.scrollTop = 0;
       if (focus) questionHeading.focus();
@@ -919,7 +1075,11 @@
         var index = priceBands.findIndex(function (band) { return item.game.p <= band.max; });
         if (index >= 0) groups[index].push(item);
       });
-      groups.forEach(function (items, index) {
+      var order = priceBands.map(function (band, index) { return index; });
+      var preferred = history.find(function (answer) { return answer.choice !== null && answer.offer.question.steam; });
+      if (preferred) order.unshift(order.splice(preferred.choice, 1)[0]);
+      order.forEach(function (index) {
+        var items = groups[index];
         if (!items.length) return;
         var picks = shortlist(items), displayed = 0;
         var section = document.createElement('section');
@@ -946,8 +1106,9 @@
     }
 
     function advance() {
-      var pool = candidates();
-      activeQuestion = history.length < maxQuestions ? nextQuestion(pool) : null;
+      var selection = selectedGenres(), pool = candidates(selection);
+      offers = history.length < maxQuestions ? questionMenu(pool, selection) : [];
+      activeQuestion = offers[0];
       if (!activeQuestion) showResults(pool);
       else { step = 'question'; renderQuestion(true); }
     }
@@ -955,7 +1116,14 @@
     function goBack() {
       if (step === 'device') step = 'genres';
       else if (!history.length) step = 'device';
-      else activeQuestion = history.pop().question;
+      else {
+        activeQuestion = history.pop().offer;
+        var selection = selectedGenres();
+        offers = questionMenu(candidates(selection), selection);
+        var original = offers.findIndex(function (offer) { return offer.question === activeQuestion.question; });
+        if (original >= 0) offers[original] = activeQuestion;
+        else offers.unshift(activeQuestion);
+      }
       renderQuestion(true);
     }
 
@@ -965,11 +1133,17 @@
       renderQuestion(true);
     });
     opener.addEventListener('click', function () { dialog.showModal(); });
+    topicList.addEventListener('click', function (event) {
+      var button = event.target.closest('[data-topic]');
+      if (!button) return;
+      activeQuestion = offers[Number(button.dataset.topic)];
+      renderQuestion(true);
+    });
     answers.addEventListener('click', function (event) {
       var button = event.target.closest('[data-answer]');
       if (!button) return;
       if (step === 'device') device = button.dataset.answer;
-      else history.push({ question: activeQuestion, value: button.dataset.answer });
+      else history.push({ offer: activeQuestion, choice: button.dataset.answer === 'skip' ? null : Number(button.dataset.answer) });
       advance();
     });
     previous.addEventListener('click', goBack);
@@ -977,9 +1151,9 @@
       if (step === 'question') goBack();
       else renderQuestion(true);
     });
-    finish.addEventListener('click', function () { showResults(candidates()); });
+    finish.addEventListener('click', function () { showResults(candidates(selectedGenres())); });
     $('recommendRestart').addEventListener('click', function () {
-      history = []; step = 'genres'; device = ''; activeQuestion = null;
+      history = []; step = 'genres'; device = ''; offers = []; activeQuestion = null;
       korean.checked = false;
       pcOnline.checked = false;
       genreChoices.forEach(function (choice) { choice.checked = false; });
