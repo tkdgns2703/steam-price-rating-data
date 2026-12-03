@@ -231,9 +231,7 @@ html:has(.recommend-dialog[open]) { overflow: hidden; }
 .recommend-genre span span { color: var(--muted); }
 .recommend-genre:hover, .recommend-genre:has(:checked) { border-color: var(--sticker); }
 .recommend-genre:has(:checked) { background: var(--panel); }
-.recommend-genre-online { grid-column: 1 / -1; }
 #recommendUseGenres { margin-top: 0.8rem; }
-#recommendPcDeviceNote { margin: 0.3rem 0 0; color: var(--muted); font-size: 0.9rem; }
 .recommend-answers, .recommend-nav { display: flex; flex-wrap: wrap; gap: 0.5rem; }
 .recommend-answers .chip { white-space: normal; text-align: left; }
 .recommend-topics { border-top: 1px solid var(--line); }
@@ -264,7 +262,6 @@ html:has(.recommend-dialog[open]) { overflow: hidden; }
 .recommend-game:hover { border-color: var(--sticker); }
 .recommend-game .art { border-radius: 6px; }
 .recommend-dialog .recommend-online { grid-template-columns: minmax(0, 1fr) auto; }
-.recommend-online-link { color: var(--muted); font-size: 0.85rem; }
 .recommend-game-info, .recommend-price { display: grid; gap: 0.15rem; }
 .recommend-game-info strong { line-height: 1.3; overflow-wrap: anywhere; }
 .recommend-game-info span, .recommend-price > span, #recommendEmpty { color: var(--muted); font-size: 0.85rem; }

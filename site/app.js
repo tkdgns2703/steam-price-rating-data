@@ -645,14 +645,16 @@
     if (typeof dialog.showModal !== 'function') return;
 
     var genres = [
-      ['액션', '세키로, 둠 이터널', '액션,슈팅,1인칭 슈팅,격투,핵 앤 슬래시'],
+      ['액션', '세키로, 던전앤파이터', '액션,슈팅,1인칭 슈팅,격투,핵 앤 슬래시'],
+      ['슈팅·FPS', '둠 이터널, 서든어택', '슈팅,1인칭 슈팅,3인칭 슈팅,전술 슈팅,히어로 슈팅'],
       ['전략', '문명 6, 엑스컴 2', '전략,실시간 전략,턴제 전략,턴제 전술,타워 디펜스'],
       ['공포', '바이오하자드 7, 파스모포비아', '공포,심리적 공포,생존 공포'],
-      ['RPG', '엘든 링, 발더스 게이트 3', 'RPG,JRPG,CRPG,액션 RPG,전술 RPG,장비 기반'],
+      ['RPG', '메이플스토리, 발더스 게이트 3', 'RPG,JRPG,CRPG,MMORPG,액션 RPG,전술 RPG,장비 기반'],
       ['모험', '노 맨즈 스카이, 서브노티카', '어드벤처,탐험,오픈 월드,오픈 월드 생존 제작'],
       ['시뮬레이션', '시티즈: 스카이라인, 플래닛 주', '시뮬레이션,경영,생활 시뮬레이션,농장 시뮬레이션,도시 건설,가게 운영,자동화'],
       ['퍼즐', '포탈 2, 바바 이즈 유', '퍼즐,추리,퍼즐 플랫폼,방 탈출,숨은 그림 및 물체'],
       ['생존', '발헤임, 러스트', '생존,크래프팅,오픈 월드 생존 제작,자원관리'],
+      ['스포츠', 'FC 온라인, NBA 2K', '스포츠,축구,농구,야구,골프,테니스,미식축구,레슬링,복싱,레이싱'],
       ['캐주얼', '스타듀 밸리, 언패킹', '캐주얼,릴랙싱,아늑함,농장 시뮬레이션,생활 시뮬레이션']
     ].map(function (entry) { return { label: entry[0], examples: entry[1], tags: tagSet(entry[2]) }; });
 
@@ -665,7 +667,7 @@
         ['강한 보스의 패턴 익히기', '소울라이크,보스 러시'],
         ['여러 적을 연속기로 쓸어내기', '핵 앤 슬래시,비뎀업,무쌍'],
         ['일대일로 기술 겨루기', '격투,2D 격투,3D 격투']],
-      ['총격전 유형', ['액션', '슈팅,1인칭 슈팅,3인칭 슈팅'], '어떤 총격전이 더 재밌을 것 같아요?',
+      ['총격전 유형', ['액션|슈팅·FPS', '슈팅,1인칭 슈팅,3인칭 슈팅'], '어떤 총격전이 더 재밌을 것 같아요?',
         ['혼자 캠페인 진행하기', '싱글 플레이어,풍부한 스토리'],
         ['친구와 함께 적 상대하기', '온라인 협동,협동 캠페인,PvE'],
         ['팀을 짜서 다른 사람과 대전', 'PvP,팀 기반,경쟁']],
@@ -726,13 +728,11 @@
         ['느긋하게 꾸미기', '릴랙싱,아늑함,장식,생활 시뮬레이션'],
         ['짧게 한 판 즐기기', '아케이드,미니게임,매치 3'],
         ['모아 놓고 조금씩 키우기', '생명체 수집,인크리멘탈,아이들러']],
-      ['플레이 방식', 'PC 온라인', 'PC 온라인에서 무엇을 하고 싶어요?',
-        ['캐릭터 키우기', 'RPG,액션 RPG,MMORPG'],
-        ['축구 경기하기', '스포츠,축구'],
-        ['팀을 짜서 총격전', '1인칭 슈팅']],
-      ['성장 방식', 'PC 온라인', 'PC 온라인에서 어떤 성장 방식이 끌려요?',
-        ['던전을 돌며 전투하기', '액션 RPG'],
-        ['월드를 돌아다니며 레벨 올리기', 'MMORPG']],
+      ['스포츠 종목', '스포츠', '어떤 종목을 해보고 싶어요?',
+        ['축구 경기하기', '축구'],
+        ['농구나 야구 경기하기', '농구,야구'],
+        ['레이싱으로 경쟁하기', '레이싱,자동차 시뮬레이션'],
+        ['골프나 테니스 즐기기', '골프,테니스']],
       ['함께 하는 방식', '', '누구와 어떻게 플레이할까요?',
         ['혼자 몰입하기', '싱글 플레이어'],
         ['친구와 온라인 협동', '온라인 협동,협동 캠페인'],
@@ -763,7 +763,7 @@
         ['따뜻하고 편안하게', '아늑함,릴랙싱,귀여운'],
         ['진지하고 긴장되게', '스릴러,어두운,심리적 공포'],
         ['가볍고 웃기게', '코미디,유머,패러디']],
-      ['가격', '', '스팀에서 어떤 가격대를 먼저 보고 싶어요?',
+      ['가격', '', '어떤 가격대를 먼저 보고 싶어요?',
         ['무료부터', function (game) { return game.p === 0; }],
         ['유료 1만 원 이하', function (game) { return game.p > 0 && game.p <= 10000; }],
         ['1만 원 초과~3만 원', function (game) { return game.p > 10000 && game.p <= 30000; }],
@@ -774,11 +774,11 @@
         ['높은 난이도 빼기', '초고난도,소울라이크,퍼마 데스']]
     ].map(function (entry) {
       var scope = Array.isArray(entry[1]) ? entry[1] : [entry[1]];
-      var genre = genres.find(function (item) { return item.label === scope[0]; });
+      var related = scope[0].split('|');
       return {
-        topic: entry[0], text: entry[2], genre: genre, online: scope[0] === 'PC 온라인',
+        topic: entry[0], text: entry[2], genres: genres.filter(function (item) { return related.includes(item.label); }),
         context: scope[1] ? { tags: tagSet(scope[1]) } : null,
-        steam: entry[0] === '가격', exclude: entry[0] === '제외할 요소',
+        price: entry[0] === '가격', exclude: entry[0] === '제외할 요소',
         options: entry.slice(3).map(function (choice) {
           return typeof choice[1] === 'function'
             ? { label: choice[0], match: choice[1] }
@@ -788,16 +788,17 @@
       };
     });
     var pcGames = [
-      ['던전앤파이터', '액션 RPG', '액션,액션 RPG,협동', 'https://df.nexon.com/'],
-      ['메이플스토리', 'MMORPG', 'RPG,MMORPG,2D 플랫폼,협동', 'https://maplestory.nexon.com/Home/Main'],
-      ['FC 온라인', '축구·스포츠', '스포츠,축구,경쟁', 'https://fconline.nexon.com/main/index'],
-      ['서든어택', '1인칭 슈팅', '액션,1인칭 슈팅,경쟁,협동', 'https://sa.nexon.com/main/index.aspx']
+      ['던전앤파이터', '액션 RPG', '액션,액션 RPG,비뎀업,파밍,온라인 협동', 'https://df.nexon.com/'],
+      ['메이플스토리', 'MMORPG', 'RPG,MMORPG,2D 플랫폼,파밍,온라인 협동', 'https://maplestory.nexon.com/Home/Main'],
+      ['FC 온라인', '축구', '스포츠,축구,PvP,경쟁', 'https://fconline.nexon.com/main/index'],
+      ['서든어택', '1인칭 슈팅', '액션,슈팅,1인칭 슈팅,PvP,경쟁,팀 기반', 'https://sa.nexon.com/main/index.aspx']
     ].map(function (entry) {
       return {
-        disp: entry[0], genre: entry[1], officialUrl: entry[3], pl: ['win'], ko: 1,
+        disp: entry[0], genre: entry[1], officialUrl: entry[3], pl: ['win'], ko: 1, p: 0,
         t: Array.from(tagSet(entry[2]))
       };
     });
+    var recommendationGames = games.concat(pcGames);
     var devices = PLATFORMS.concat([['deck', '스팀덱'], ['', '상관없어요']]);
     var priceBands = [
       { label: '무료', max: 0 },
@@ -809,19 +810,17 @@
     var opener = $('openRecommend'), body = $('recommendBody'), quiz = $('recommendQuiz');
     var stepLabel = $('recommendStep'), questionHeading = $('recommendQuestion');
     var genrePanel = $('recommendGenres'), genreList = $('recommendGenreList'), useGenres = $('recommendUseGenres');
-    var devicePanel = $('recommendDevice'), korean = $('recommendKorean'), pcDeviceNote = $('recommendPcDeviceNote');
+    var devicePanel = $('recommendDevice'), korean = $('recommendKorean');
     var answers = $('recommendAnswers'), previous = $('recommendPrevious');
     var topics = $('recommendTopics'), topicList = $('recommendTopicList');
     var finish = $('recommendFinish'), results = $('recommendResults'), bands = $('recommendBands');
-    var summary = $('recommendSummary'), empty = $('recommendEmpty'), pcResults = $('recommendPcResults');
+    var summary = $('recommendSummary'), empty = $('recommendEmpty');
     var history = [], step = 'genres', device = '', offers = [], activeQuestion = null;
     genreList.innerHTML = genres.map(function (question, index) {
       return '<label class="recommend-genre"><input type="checkbox" value="' + index + '"><span><strong>' +
         esc(question.label) + '</strong> <span>(' + esc(question.examples) + ')</span></span></label>';
-    }).join('') + '<label class="recommend-genre recommend-genre-online"><input type="checkbox" id="recommendPcOnline">' +
-      '<span><strong>PC 온라인</strong> <span>(던파, 메이플, FC 온라인, 서든어택)</span></span></label>';
-    var pcOnline = $('recommendPcOnline');
-    var genreChoices = Array.from(genreList.querySelectorAll('input[value]'));
+    }).join('');
+    var genreChoices = Array.from(genreList.querySelectorAll('input'));
 
     function tagSet(list) {
       var names = new Set(list.split(','));
@@ -839,9 +838,8 @@
     function profile(question, game) {
       var cached = question.profiles.get(game);
       if (cached !== undefined) return cached;
-      var online = !!game.officialUrl, mask = -1;
-      var inScope = question.online ? online : !((question.steam || question.genre) && online) &&
-        (!question.genre || hasTag(game, question.genre));
+      var mask = -1;
+      var inScope = !question.genres.length || question.genres.some(function (genre) { return hasTag(game, genre); });
       if (inScope && (!question.context || hasTag(game, question.context))) {
         mask = question.options.reduce(function (bits, option, index) {
           var match = option.match ? option.match(game) : hasTag(game, option);
@@ -853,15 +851,13 @@
     }
 
     function candidates(selection) {
-      var catalog = selection.length || !pcOnline.checked ? games : [];
-      if (pcOnline.checked) catalog = catalog.concat(pcGames);
       var pool = [];
-      catalog.forEach(function (game) {
+      recommendationGames.forEach(function (game) {
         if (state.hideAdult && game.adult) return;
         if (device === 'deck' ? !optOk(game, 'deck', '2') : device && !optOk(game, 'plat', device)) return;
         if (korean.checked && !optOk(game, 'ko', '2')) return;
         var genreMatches = selection.filter(function (genre) { return hasTag(game, genre); });
-        if (!game.officialUrl && selection.length && !genreMatches.length) return;
+        if (selection.length && !genreMatches.length) return;
 
         var fit = 0, reasons = [];
         for (var answer of history) {
@@ -872,7 +868,7 @@
           var selected = traits & (1 << answer.choice);
           if (question.exclude) {
             if (selected) return;
-          } else if (!question.steam) {
+          } else if (!question.price) {
             if (selected) {
               fit += 0.8;
               reasons.push(question.options[answer.choice].label);
@@ -941,18 +937,18 @@
     function questionMenu(pool, selection) {
       var answered = new Set(history.map(function (answer) { return answer.offer.question.topic; }));
       var last = history.findLast(function (answer) {
-        return answer.choice !== null && !answer.offer.question.steam && !answer.offer.question.exclude;
+        return answer.choice !== null && !answer.offer.question.price && !answer.offer.question.exclude;
       });
       var focus = last ? pool.filter(function (item) {
         var mask = profile(last.offer.question, item.game);
         return mask >= 0 && (mask & (1 << last.choice));
       }) : [];
       var ranked = questions.filter(function (question) {
-        return !answered.has(question.topic) && (!question.genre || selection.includes(question.genre)) &&
-          (!question.online || pcOnline.checked);
+        return !answered.has(question.topic) && (!question.genres.length ||
+          question.genres.some(function (genre) { return selection.includes(genre); }));
       }).map(function (question) {
         var broad = questionOffer(question, pool);
-        if (question.exclude || question.steam) {
+        if (question.exclude || question.price) {
           if (broad) broad.score *= 0.2;
           return broad;
         }
@@ -966,7 +962,7 @@
           var coverage = focus.filter(function (item) { return profile(question, item.game) >= 0; }).length;
           offer.score *= focus.length ? 0.6 + 1.0 * coverage / focus.length : 0.6;
         }
-        if (question.genre || question.online) offer.score *= history.length ? 1.15 : 1.8;
+        if (question.genres.length) offer.score *= history.length ? 1.15 : 1.8;
         return offer;
       }).filter(Boolean);
       ranked.sort(function (a, b) { return b.score - a.score; });
@@ -977,7 +973,7 @@
         return true;
       });
       var menu = distinct.slice(0, 6);
-      var optional = distinct.filter(function (offer) { return offer.question.exclude || offer.question.steam; });
+      var optional = distinct.filter(function (offer) { return offer.question.exclude || offer.question.price; });
       var missing = optional.filter(function (offer) { return !menu.includes(offer); });
       for (var offer of missing) {
         var replace = menu.findLastIndex(function (item) { return !optional.includes(item); });
@@ -987,7 +983,7 @@
     }
 
     function updateGenreButton() {
-      var count = genreChoices.filter(function (choice) { return choice.checked; }).length + Number(pcOnline.checked);
+      var count = genreChoices.filter(function (choice) { return choice.checked; }).length;
       useGenres.textContent = count ? '선택한 장르로 계속 (' + count + ')' : '장르 상관없어요';
     }
 
@@ -997,7 +993,6 @@
       results.hidden = true;
       genrePanel.hidden = step !== 'genres';
       devicePanel.hidden = step !== 'device';
-      pcDeviceNote.hidden = !pcOnline.checked;
       previous.hidden = step === 'genres';
       finish.hidden = step !== 'question';
       topics.hidden = step !== 'question' || offers.length < 2;
@@ -1029,6 +1024,7 @@
 
     function recommendationItem(item) {
       var game = item.game;
+      if (game.officialUrl) return onlineItem(item);
       var genres = game.genres.map(function (tag) { return TAGS[tag]; }).join(' · ');
       var review = game.r == null ? '평가 없음' : esc(game.r) + '% 긍정적 · 리뷰 ' + num(game.c) + '개';
       return '<li><a class="recommend-game" href="' + url(game) + '" target="_blank" rel="noopener">' +
@@ -1042,13 +1038,20 @@
       var game = item.game;
       return '<li><a class="recommend-game recommend-online" href="' + esc(game.officialUrl) + '" target="_blank" rel="noopener">' +
         '<div class="recommend-game-info"><strong>' + esc(game.disp) + '</strong><span>' + esc(game.genre) +
-        ' · 윈도우</span></div><span class="recommend-online-link">공식 홈페이지</span></a></li>';
+        ' · PC 온라인 · 윈도우</span>' +
+        (item.reasons.length ? '<span class="recommend-match">취향과 겹치는 요소 · ' + esc(item.reasons.slice(0, 2).join(' · ')) + '</span>' : '') +
+        '</div><div class="recommend-price"><div class="price"><b>기본 무료</b></div><span>공식 홈페이지</span></div></a></li>';
     }
 
     function shortlist(items) {
       var picks = [], deferred = [], genres = new Map();
-      for (var item of items.slice(0, maxPerBand * 2)) {
-        var genre = item.game.genres[0];
+      var first = items[0];
+      // Include up to two equally relevant PC online games without comparing review scores across storefronts.
+      var online = items.filter(function (item) { return item.game.officialUrl && item.fit >= first.fit; }).slice(0, 2);
+      var prioritized = online.length ? [first].concat(online.filter(function (item) { return item !== first; }),
+        items.slice(1).filter(function (item) { return !online.includes(item); })) : items;
+      for (var item of prioritized.slice(0, maxPerBand * 2)) {
+        var genre = item.game.officialUrl ? item.game.genre : item.game.genres[0];
         var count = genres.get(genre) || 0;
         if (count >= 2) { deferred.push(item); continue; }
         picks.push(item);
@@ -1066,17 +1069,13 @@
       pool.sort(function (a, b) {
         return b.score - a.score || (b.game.c || 0) - (a.game.c || 0) || (a.game.id || 0) - (b.game.id || 0);
       });
-      var online = pool.filter(function (item) { return item.game.officialUrl; });
-      pcResults.hidden = !online.length;
-      pcResults.querySelector('ul').innerHTML = online.map(onlineItem).join('');
       var groups = priceBands.map(function () { return []; });
       pool.forEach(function (item) {
-        if (item.game.officialUrl) return;
         var index = priceBands.findIndex(function (band) { return item.game.p <= band.max; });
         if (index >= 0) groups[index].push(item);
       });
       var order = priceBands.map(function (band, index) { return index; });
-      var preferred = history.find(function (answer) { return answer.choice !== null && answer.offer.question.steam; });
+      var preferred = history.find(function (answer) { return answer.choice !== null && answer.offer.question.price; });
       if (preferred) order.unshift(order.splice(preferred.choice, 1)[0]);
       order.forEach(function (index) {
         var items = groups[index];
@@ -1155,7 +1154,6 @@
     $('recommendRestart').addEventListener('click', function () {
       history = []; step = 'genres'; device = ''; offers = []; activeQuestion = null;
       korean.checked = false;
-      pcOnline.checked = false;
       genreChoices.forEach(function (choice) { choice.checked = false; });
       renderQuestion(true);
     });
