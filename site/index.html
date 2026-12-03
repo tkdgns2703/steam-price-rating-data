@@ -22,7 +22,7 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Black+Han+Sans&display=swap">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
-<link rel="stylesheet" href="styles.css?v=24">
+<link rel="stylesheet" href="styles.css?v=25">
 </head>
 <body>
 <header class="hero wrap">
@@ -147,21 +147,16 @@
         <progress id="recommendProgress" max="8" value="1" aria-label="추천 질문 진행률"></progress>
       </div>
       <h3 id="recommendQuestion" tabindex="-1"></h3>
+      <div id="recommendGenres" hidden>
+        <p id="recommendGenreHint">괄호 속 대표작을 참고해 관심 있는 항목을 골라보세요. 여러 개 선택할 수 있어요.</p>
+        <div id="recommendGenreList" class="recommend-genres" role="group" aria-labelledby="recommendQuestion" aria-describedby="recommendGenreHint"></div>
+        <button type="button" class="chip recommend-primary" id="recommendUseGenres">장르 상관없어요</button>
+      </div>
       <div id="recommendDevice" hidden>
         <label class="check"><input type="checkbox" id="recommendKorean"> 한국어로 플레이 가능 (유저 패치 포함)</label>
+        <p id="recommendPcDeviceNote" hidden>PC 온라인 추천은 윈도우 기준이에요.</p>
       </div>
       <div class="recommend-answers" id="recommendAnswers"></div>
-      <details id="recommendSeed" class="recommend-seed">
-        <summary>해본 게임으로 찾기 <span>(선택)</span></summary>
-        <div class="recommend-seed-fields">
-          <label class="recommend-seed-label" for="recommendSearch">재미있게 한 게임을 최대 3개 골라보세요.</label>
-          <input type="search" id="recommendSearch" class="search" placeholder="게임 이름 검색" autocomplete="off">
-          <div class="chips recommend-picked" id="recommendPicked"></div>
-          <ul class="recommend-suggestions" id="recommendSuggestions"></ul>
-          <p id="recommendSearchNote" role="status"></p>
-          <button type="button" class="chip recommend-primary" id="recommendUseGames" hidden>이 게임과 비슷한 게임 찾기</button>
-        </div>
-      </details>
       <div class="recommend-nav">
         <button type="button" class="chip" id="recommendPrevious" hidden>이전 질문</button>
         <button type="button" class="chip" id="recommendFinish" hidden>지금 추천 보기</button>
@@ -169,19 +164,23 @@
     </section>
     <section id="recommendResults" aria-labelledby="recommendSummary" hidden>
       <div class="recommend-result-head">
-        <h3 id="recommendSummary" tabindex="-1">가격대별 추천</h3>
+        <h3 id="recommendSummary" tabindex="-1">게임 추천 결과</h3>
         <div class="chips">
           <button type="button" class="chip" id="recommendBack">답변 수정</button>
           <button type="button" class="chip" id="recommendRestart">다시 시작</button>
         </div>
       </div>
       <p id="recommendEmpty" hidden>조건에 맞는 게임이 없어요. 이전 답변이나 플레이 기기를 바꿔보세요.</p>
+      <section class="recommend-band" id="recommendPcResults" hidden>
+        <h4>PC 온라인</h4>
+        <ul class="recommend-list"></ul>
+      </section>
       <div id="recommendBands"></div>
     </section>
   </div>
 </dialog>
 
 <footer class="wrap foot">가격과 평가는 수집 시점의 스팀 한국 스토어 기준이에요. 평가는 스팀 상점이 보여주는 영어 리뷰 점수이며, 구매 전 스팀에서 한 번 더 확인하세요. 역대 최저가 출처: <a href="https://isthereanydeal.com/" target="_blank" rel="noopener">IsThereAnyDeal</a>. 유저 한글 패치 출처: 스팀 큐레이터와 <a href="https://hanpe.net/" target="_blank" rel="noopener">한패</a>. 게임 이미지는 각 권리자의 소유입니다. <a href="https://commons.wikimedia.org/wiki/File:NewTux.svg" target="_blank" rel="noopener">Tux 아이콘 제작 gg3po · Larry Ewing · The GIMP</a></footer>
-<script src="app.js?v=24"></script>
+<script src="app.js?v=25"></script>
 </body>
 </html>
