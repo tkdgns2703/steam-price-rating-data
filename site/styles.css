@@ -216,21 +216,32 @@ html:has(.recommend-dialog[open]) { overflow: hidden; }
 .recommend-head h2 { font-size: 1.25rem; }
 .recommend-result-head h3 { font-size: 1.05rem; }
 .recommend-body { overflow: auto; overscroll-behavior: contain; padding: 1.25rem; }
-#recommendForm:not([hidden]) { display: grid; gap: 1.15rem; }
-.recommend-genres { min-width: 0; padding: 0; border: 0; margin: 0; }
-.recommend-genres legend, .recommend-fields label { font-weight: 700; }
-.recommend-genres p { margin: 0.25rem 0 0.65rem; color: var(--muted); font-size: 0.9rem; }
-.recommend-choices { display: flex; flex-wrap: wrap; gap: 0.4rem; }
-.recommend-choice { position: relative; }
-.recommend-choice input { position: absolute; inset: 0; opacity: 0; margin: 0; width: 100%; height: 100%; cursor: pointer; }
-.recommend-choice .chip { display: flex; align-items: center; min-height: 44px; }
-.recommend-choice:hover .chip { border-color: var(--sticker); }
-.recommend-choice input:checked + .chip { background: var(--sticker); color: var(--sticker-ink); }
-.recommend-choice input:focus-visible + .chip { outline: 2px solid var(--sticker); outline-offset: 2px; }
-.recommend-fields { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0.8rem; }
-.recommend-fields label { display: grid; gap: 0.35rem; font-size: 0.9rem; }
-.recommend-fields select { min-height: 44px; font-size: 1rem; }
-.recommend-dialog .check, .recommend-head .chip, .recommend-result-head .chip { min-height: 44px; }
+#recommendQuiz:not([hidden]) { display: grid; gap: 0.9rem; }
+.recommend-progress { display: grid; grid-template-columns: auto minmax(0, 1fr); align-items: center; gap: 0.8rem; color: var(--muted); font-size: 0.85rem; }
+.recommend-progress progress { width: 100%; height: 0.45rem; accent-color: var(--sticker); }
+#recommendQuestion { margin: 0; font-size: clamp(1.2rem, 4vw, 1.55rem); line-height: 1.35; }
+.recommend-seed-label { display: block; margin-bottom: 0.55rem; color: var(--muted); }
+#recommendSearch { min-height: 44px; font-size: 1rem; }
+.recommend-picked:not(:empty), .recommend-suggestions:not(:empty) { margin-top: 0.55rem; }
+.recommend-picked .chip { white-space: normal; overflow-wrap: anywhere; }
+.recommend-suggestions { list-style: none; padding: 0; margin: 0; display: grid; gap: 0.35rem; }
+.recommend-suggestions button {
+  display: grid; gap: 0.1rem; width: 100%; min-height: 44px; padding: 0.4rem 0.75rem; text-align: left;
+  color: var(--ink); background: var(--panel); border: 1px solid var(--line); border-radius: 8px; cursor: pointer;
+}
+.recommend-suggestions button:hover { border-color: var(--sticker); }
+.recommend-suggestions small, #recommendSearchNote { color: var(--muted); }
+#recommendSearchNote { margin: 0.55rem 0 0; font-size: 0.9rem; }
+#recommendSearchNote:empty { display: none; }
+.recommend-answers, .recommend-nav { display: flex; flex-wrap: wrap; gap: 0.5rem; }
+.recommend-nav:has(> :not([hidden])) { padding-top: 0.25rem; }
+.recommend-nav .chip { background: transparent; border-color: var(--line); }
+.recommend-dialog .check, .recommend-dialog .chip { min-height: 44px; }
+.recommend-band { padding-top: 1.2rem; }
+.recommend-band + .recommend-band { margin-top: 0.9rem; border-top: 1px solid var(--line); }
+.recommend-band h4 { margin: 0; color: var(--sticker); }
+.recommend-band > button { margin-top: 0.55rem; }
+.recommend-game .recommend-game-info .recommend-match { color: var(--good); }
 .recommend-list { list-style: none; padding: 0; margin: 0.85rem 0 0; display: grid; gap: 0.55rem; }
 .recommend-list:empty { margin: 0; }
 .recommend-game {
@@ -311,7 +322,6 @@ html:has(.recommend-dialog[open]) { overflow: hidden; }
   .recommend-dialog { position: fixed; inset: auto 0 0; margin: 0; width: 100%; max-height: 92vh; max-height: 92dvh; border-radius: 20px 20px 0 0; }
   .recommend-head, .recommend-body { padding: 0.8rem 0.875rem; }
   .recommend-body { padding-bottom: calc(0.8rem + env(safe-area-inset-bottom, 0px)); }
-  .recommend-fields { grid-template-columns: minmax(0, 1fr); }
   .recommend-game { grid-template-columns: 4.5rem minmax(0, 1fr); gap: 0.3rem 0.65rem; }
   .recommend-price { grid-column: 2; display: flex; align-items: center; flex-wrap: wrap; gap: 0.3rem; }
   .recommend-price .price { justify-content: start; }

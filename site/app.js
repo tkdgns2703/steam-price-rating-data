@@ -646,119 +646,294 @@
     var dialog = $('recommendDialog');
     if (typeof dialog.showModal !== 'function') return;
 
-    var genreGroups = [
-      ['액션·슈팅', '액션,슈팅,1인칭 슈팅,3인칭 슈팅,격투,핵 앤 슬래시'],
-      ['RPG', 'RPG,JRPG,CRPG,액션 RPG,파티 기반 RPG,전술 RPG,전략 RPG,MMORPG'],
-      ['모험·탐험', '어드벤처,액션 어드벤처,탐험,오픈 월드,포인트 앤드 클릭'],
-      ['전략·전술', '전략,실시간 전략,턴제 전략,실시간 전술,턴제 전술,대전략,타워 디펜스'],
-      ['시뮬레이션·경영', '시뮬레이션,경영,생활 시뮬레이션,농장 시뮬레이션,도시 건설,가게 운영,자동화'],
-      ['퍼즐·추리', '퍼즐,추리,퍼즐 플랫폼,포인트 앤드 클릭,방 탈출,숨은 그림 및 물체'],
-      ['생존·제작', '생존,크래프팅,오픈 월드 생존 제작,자원관리,샌드박스'],
-      ['공포', '공포,심리적 공포,생존 공포'],
-      ['플랫포머', '플랫폼,2D 플랫폼,3D 플랫폼,정밀 플랫폼,메트로배니아'],
-      ['로그라이크', '로그라이크,로그라이트,액션 로그라이크,로그라이크 덱 빌딩,로그라이크 덱빌딩'],
-      ['캐주얼·힐링', '캐주얼,휴식,힐링,농장 시뮬레이션,생활 시뮬레이션,귀여운']
-    ].map(function (group) {
-      return { label: group[0], tags: new Set(group[1].split(',')) };
+    var questions = [
+      ['액션·전투', '빠른 액션이나 전투가 끌려요?', '액션,슈팅,1인칭 슈팅,격투,핵 앤 슬래시'],
+      ['RPG·성장', '캐릭터를 키우거나 장비를 맞추는 재미가 있으면 좋아요?', 'RPG,JRPG,CRPG,액션 RPG,전술 RPG,장비 기반'],
+      ['모험·탐험', '넓은 세계를 돌아다니며 탐험하고 싶어요?', '탐험,오픈 월드,오픈 월드 생존 제작'],
+      ['스토리', '이야기가 중심인 게임이 끌려요?', '풍부한 스토리,쌍방향 소설,비주얼 노벨,자신이 선택하는 모험'],
+      ['전략·전술', '전략을 짜고 전술을 시험하는 게임이 좋아요?', '전략,실시간 전략,턴제 전략,턴제 전술,타워 디펜스'],
+      ['시뮬레이션·경영', '농장이나 도시, 가게를 꾸리고 운영하고 싶어요?', '경영,생활 시뮬레이션,농장 시뮬레이션,도시 건설,가게 운영,자동화'],
+      ['퍼즐·추리', '단서를 모으거나 퍼즐을 푸는 재미를 원해요?', '퍼즐,추리,퍼즐 플랫폼,방 탈출,숨은 그림 및 물체'],
+      ['생존·제작', '자원을 모아 만들고 살아남는 게임이 끌려요?', '생존,크래프팅,오픈 월드 생존 제작,자원관리'],
+      ['공포', '공포 분위기가 있는 게임도 좋아요?', '공포,심리적 공포,생존 공포'],
+      ['플랫포머', '점프와 이동을 정교하게 조작하는 게임이 끌려요?', '2D 플랫폼,3D 플랫폼,정밀 플랫폼,플랫폼'],
+      ['로그라이크', '매번 달라지는 판에 여러 번 도전하고 싶어요?', '로그라이크,로그라이트,액션 로그라이크,로그라이크 덱빌딩,로그라이크 덱 빌딩'],
+      ['캐주얼·힐링', '가볍게 쉬어갈 수 있는 게임이 좋아요?', '캐주얼,휴식,힐링,농장 시뮬레이션,생활 시뮬레이션'],
+      ['협동', '친구와 협동할 수 있으면 좋아요?', '협동,온라인 협동,로컬 협동,협동 캠페인']
+    ].map(function (question) {
+      var names = new Set(question[2].split(','));
+      return {
+        label: question[0], text: question[1],
+        tags: new Set(Object.keys(TAGS).filter(function (id) { return names.has(TAGS[id]); }).map(Number))
+      };
     });
-    var playTags = {
-      solo: new Set(['싱글 플레이어']),
-      coop: new Set(['협동', '온라인 협동', '로컬 협동', '협동 캠페인'])
-    };
-    var opener = $('openRecommend'), body = $('recommendBody'), form = $('recommendForm');
-    var results = $('recommendResults'), heading = $('recommendSummary'), empty = $('recommendEmpty');
-    var list = $('recommendList'), more = $('recommendMore'), back = $('recommendBack');
-    var recommendations = [], displayed = 0, batch = 12;
-
-    $('recommendGenres').innerHTML = genreGroups.map(function (group, i) {
-      return '<label class="recommend-choice"><input type="checkbox" name="genre" value="' + i + '"><span class="chip">' + esc(group.label) + '</span></label>';
-    }).join('');
-
-    function rank(options) {
-      var groups = options.getAll('genre').map(function (i) { return genreGroups[Number(i)]; });
-      var budget = options.get('budget'), platform = options.get('platform'), play = playTags[options.get('play')];
-      var korean = options.has('korean'), priority = options.get('priority');
-      var candidates = games.filter(function (g) {
-        return (!state.hideAdult || !g.adult) &&
-          (budget === '' || g.p <= Number(budget)) &&
-          (platform === 'deck' ? optOk(g, 'deck', '2') : !platform || optOk(g, 'plat', platform)) &&
-          (!korean || optOk(g, 'ko', '2')) &&
-          (!play || g.t.some(function (id) { return play.has(TAGS[id]); }));
-      }).map(function (g) {
-        var review = g.rs || 0, discount = (g.d || 0) / 100;
-        var score = priority === 'rating' ? review :
-          priority === 'sale' ? discount : 0.65 * review + 0.25 * g.ps + 0.10 * discount;
-        return { game: g, score: score, names: g.t.map(function (id) { return TAGS[id]; }) };
-      }).sort(function (a, b) {
-        return b.score - a.score || (b.game.rs || 0) - (a.game.rs || 0) || b.game.c - a.game.c || a.game.id - b.game.id;
+    var devices = PLATFORMS.concat([['deck', '스팀덱'], ['', '상관없어요']]);
+    var priceBands = [
+      { label: '무료', max: 0 },
+      { label: '₩10,000 이하', max: 10000 },
+      { label: '₩10,000 초과 ~ ₩30,000', max: 30000 },
+      { label: '₩30,000 초과', max: Infinity }
+    ];
+    var maxQuestions = 6, batch = 4, maxPicks = 3, maxPerBand = 12;
+    var opener = $('openRecommend'), body = $('recommendBody'), quiz = $('recommendQuiz');
+    var stepLabel = $('recommendStep'), progress = $('recommendProgress'), questionHeading = $('recommendQuestion');
+    var seed = $('recommendSeed'), devicePanel = $('recommendDevice'), korean = $('recommendKorean');
+    var search = $('recommendSearch'), suggestions = $('recommendSuggestions'), picked = $('recommendPicked');
+    var searchNote = $('recommendSearchNote'), answers = $('recommendAnswers'), previous = $('recommendPrevious');
+    var finish = $('recommendFinish'), results = $('recommendResults'), bands = $('recommendBands');
+    var summary = $('recommendSummary'), empty = $('recommendEmpty');
+    var selected = [], history = [], step = 'seed', device = '', activeQuestion = -1;
+    var found = [], searchTimer, titleById = new Map();
+    var tagFrequency = new Map();
+    games.forEach(function (game) {
+      titleById.set(String(game.id), game);
+      game.t.slice(0, 12).forEach(function (tag) {
+        tagFrequency.set(tag, (tagFrequency.get(tag) || 0) + 1);
       });
+    });
 
-      if (!groups.length) return candidates;
-      var pools = groups.map(function (group) {
-        return { group: group, position: 0, items: candidates.filter(function (item) {
-          return item.names.some(function (name) { return group.tags.has(name); });
-        }) };
-      });
-      var ordered = [], seen = new Set();
-      // Take a turn from each selected genre so overlapping tags cannot dominate the list.
-      while (pools.some(function (pool) { return pool.position < pool.items.length; })) {
-        pools.forEach(function (pool) {
-          while (pool.position < pool.items.length) {
-            var item = pool.items[pool.position++];
-            if (seen.has(item.game.id)) continue;
-            seen.add(item.game.id);
-            ordered.push({ game: item.game, genre: pool.group.label, tag: item.names.find(function (name) { return pool.group.tags.has(name); }) });
-            break;
-          }
+    function hasTag(game, question) {
+      return game.t.some(function (tag) { return question.tags.has(tag); });
+    }
+
+    function candidates() {
+      var excluded = new Set(selected.map(function (game) { return game.id; }));
+      var preferences = new Map();
+      selected.forEach(function (game) {
+        game.t.slice(0, 12).forEach(function (tag, index) {
+          if (!TAGS[tag]) return;
+          var weight = Math.log1p(games.length / tagFrequency.get(tag)) / (1 + index / 5);
+          preferences.set(tag, (preferences.get(tag) || 0) + weight);
         });
+      });
+      var totalWeight = Array.from(preferences.values()).reduce(function (a, b) { return a + b; }, 0);
+      var rejected = history.filter(function (answer) { return answer.value === 'no'; });
+      var liked = history.filter(function (answer) { return answer.value === 'yes'; });
+      return games.filter(function (game) {
+        return !excluded.has(game.id) && (!state.hideAdult || !game.adult) &&
+          (device === 'deck' ? optOk(game, 'deck', '2') : !device || optOk(game, 'plat', device)) &&
+          (!korean.checked || optOk(game, 'ko', '2')) &&
+          !rejected.some(function (answer) { return hasTag(game, questions[answer.question]); });
+      }).map(function (game) {
+        var common = game.t.filter(function (tag) { return preferences.has(tag); });
+        var similarity = totalWeight ? common.reduce(function (sum, tag) { return sum + preferences.get(tag); }, 0) / totalWeight : 0;
+        var matches = liked.filter(function (answer) { return hasTag(game, questions[answer.question]); });
+        var quality = 0.88 * (game.rs || 0) + 0.12 * (game.d || 0) / 100;
+        return {
+          game: game, fit: 2.4 * similarity + 0.65 * matches.length,
+          score: 2.4 * similarity + 0.65 * matches.length + quality,
+          reasons: matches.length ? matches.map(function (answer) { return questions[answer.question].label; }) :
+            common.filter(function (tag) { return GENRE_IDS[tag]; }).slice(0, 2).map(function (tag) { return TAGS[tag]; })
+        };
+      });
+    }
+
+    function nextQuestion(pool) {
+      var asked = new Set(history.map(function (answer) { return answer.question; }));
+      var weights = pool.map(function (item) { return Math.exp(item.fit); });
+      var total = weights.reduce(function (sum, weight) { return sum + weight; }, 0);
+      var best = -1, bestSplit = 0.05;
+      // A near-even split of the weighted candidates makes either answer informative.
+      questions.forEach(function (question, index) {
+        if (asked.has(index)) return;
+        var matching = pool.reduce(function (sum, item, i) {
+          return sum + (hasTag(item.game, question) ? weights[i] : 0);
+        }, 0);
+        var share = matching / total;
+        var split = share * (1 - share);
+        if (split > bestSplit) { best = index; bestSplit = split; }
+      });
+      return best;
+    }
+
+    function renderSearch() {
+      var query = search.value.trim();
+      var chosenIds = new Set(selected.map(function (game) { return game.id; }));
+      picked.innerHTML = selected.map(function (game) {
+        return '<button type="button" class="chip" data-remove="' + esc(game.id) + '" aria-label="' + esc(game.disp + ' 빼기') + '">' + esc(game.disp) + ' ×</button>';
+      }).join('');
+      found = [];
+      if (query.length >= 2 && selected.length < maxPicks) {
+        var variants = queryVariants(query), compact = query.replace(/\s+/g, '');
+        found = games.filter(function (game) { return !chosenIds.has(game.id); }).map(function (game) {
+          return { game: game, rank: matchScore(game, variants, compact) };
+        }).filter(function (item) { return item.rank > 20; }).sort(function (a, b) {
+          return b.rank - a.rank || b.game.c - a.game.c;
+        }).slice(0, 6);
       }
-      return ordered;
+      suggestions.innerHTML = found.map(function (item) {
+        var game = item.game;
+        return '<li><button type="button" data-pick="' + esc(game.id) + '">' + esc(game.disp) +
+          (game.kn && game.n !== game.disp ? '<small>' + esc(game.n) + '</small>' : '') + '</button></li>';
+      }).join('');
+      searchNote.textContent = selected.length >= maxPicks ? '게임 3개를 골랐어요.' :
+        (query.length >= 2 && !found.length ? '검색 결과가 없어요. 다른 이름으로 찾아보거나 건너뛸 수 있어요.' : '');
+      answers.querySelector('button').textContent = selected.length ? '다음 질문' : '건너뛰기';
+    }
+
+    function renderQuestion(focus) {
+      var number = step === 'seed' ? 1 : step === 'device' ? 2 : history.length + 3;
+      stepLabel.textContent = '질문 ' + number + ' / ' + (maxQuestions + 2);
+      progress.value = number;
+      quiz.hidden = false;
+      results.hidden = true;
+      seed.hidden = step !== 'seed';
+      devicePanel.hidden = step !== 'device';
+      previous.hidden = step === 'seed';
+      finish.hidden = step !== 'question';
+      if (step === 'seed') {
+        questionHeading.textContent = '최근에 재미있게 플레이한 게임이 뭐예요?';
+        answers.innerHTML = '<button type="button" class="chip recommend-primary" data-answer="seed">건너뛰기</button>';
+        renderSearch();
+      } else if (step === 'device') {
+        questionHeading.textContent = '어떤 기기에서 플레이할 거예요?';
+        answers.innerHTML = devices.map(function (option) {
+          return '<button type="button" class="chip" data-answer="' + option[0] + '" aria-pressed="' + (device === option[0]) + '">' + option[1] + '</button>';
+        }).join('');
+      } else {
+        questionHeading.textContent = questions[activeQuestion].text;
+        answers.innerHTML = '<button type="button" class="chip recommend-primary" data-answer="yes">좋아요</button>' +
+          '<button type="button" class="chip" data-answer="no">빼주세요</button>' +
+          '<button type="button" class="chip" data-answer="skip">상관없어요</button>';
+      }
+      body.scrollTop = 0;
+      if (focus) questionHeading.focus();
     }
 
     function recommendationItem(item) {
-      var g = item.game;
-      var genres = item.genre ? item.genre + (item.tag && item.genre !== item.tag ? ' · ' + item.tag : '') :
-        g.genres.map(function (id) { return TAGS[id]; }).join(' · ');
-      var review = g.r == null ? '평가 없음' : esc(g.r) + '% 긍정적 · 리뷰 ' + num(g.c) + '개';
-      return '<li><a class="recommend-game" href="' + url(g) + '" target="_blank" rel="noopener">' +
-        '<div class="art">' + img(g) + '</div><div class="recommend-game-info"><strong>' + esc(g.disp) + '</strong>' +
-        (genres ? '<span>' + esc(genres) + '</span>' : '') + '<span>' + review + '</span></div>' +
-        '<div class="recommend-price">' + priceHtml(g) + (g.d ? '<span>-' + esc(g.d) + '%</span>' : '') + '</div></a></li>';
+      var game = item.game;
+      var genres = game.genres.map(function (tag) { return TAGS[tag]; }).join(' · ');
+      var review = game.r == null ? '평가 없음' : esc(game.r) + '% 긍정적 · 리뷰 ' + num(game.c) + '개';
+      return '<li><a class="recommend-game" href="' + url(game) + '" target="_blank" rel="noopener">' +
+        '<div class="art">' + img(game) + '</div><div class="recommend-game-info"><strong>' + esc(game.disp) + '</strong>' +
+        '<span>' + esc(genres || '장르 정보 없음') + '</span><span>' + review + '</span>' +
+        (item.reasons.length ? '<span class="recommend-match">취향과 겹치는 요소 · ' + esc(item.reasons.slice(0, 2).join(' · ')) + '</span>' : '') +
+        '</div><div class="recommend-price">' + priceHtml(game) + (game.d ? '<span>-' + esc(game.d) + '%</span>' : '') + '</div></a></li>';
     }
 
-    function showMore() {
-      var next = recommendations.slice(displayed, displayed + batch);
-      list.insertAdjacentHTML('beforeend', next.map(recommendationItem).join(''));
-      displayed += next.length;
-      more.hidden = displayed >= recommendations.length;
-      heading.textContent = num(recommendations.length) + '개 중 ' + num(displayed) + '개 추천';
-      if (!displayed) heading.textContent = '추천 결과 0개';
+    function shortlist(items) {
+      var picks = [], deferred = [], genres = new Map();
+      for (var item of items.slice(0, maxPerBand * 2)) {
+        var genre = item.game.genres[0];
+        var count = genres.get(genre) || 0;
+        if (count >= 2) { deferred.push(item); continue; }
+        picks.push(item);
+        genres.set(genre, count + 1);
+        if (picks.length === maxPerBand) break;
+      }
+      return picks.concat(deferred).slice(0, maxPerBand);
     }
 
-    opener.addEventListener('click', function () { dialog.showModal(); });
-    form.addEventListener('submit', function (event) {
-      event.preventDefault();
-      recommendations = rank(new FormData(form));
-      displayed = 0;
-      list.replaceChildren();
-      form.hidden = true;
+    function showResults(pool) {
+      quiz.hidden = true;
       results.hidden = false;
-      empty.hidden = recommendations.length > 0;
-      showMore();
+      empty.hidden = pool.length > 0;
+      bands.replaceChildren();
+      var groups = priceBands.map(function () { return []; });
+      pool.sort(function (a, b) {
+        return b.score - a.score || b.game.c - a.game.c || a.game.id - b.game.id;
+      }).forEach(function (item) {
+        var index = priceBands.findIndex(function (band) { return item.game.p <= band.max; });
+        if (index >= 0) groups[index].push(item);
+      });
+      groups.forEach(function (items, index) {
+        if (!items.length) return;
+        var picks = shortlist(items), displayed = 0;
+        var section = document.createElement('section');
+        section.className = 'recommend-band';
+        section.innerHTML = '<h4>' + priceBands[index].label + '</h4><ul class="recommend-list"></ul>' +
+          '<button type="button" class="chip">이 가격대 더 보기</button>';
+        bands.append(section);
+        var list = section.querySelector('ul'), more = section.querySelector('button');
+        function showMore() {
+          var next = picks.slice(displayed, displayed + batch);
+          list.insertAdjacentHTML('beforeend', next.map(recommendationItem).join(''));
+          displayed += next.length;
+          more.hidden = displayed >= picks.length;
+        }
+        more.addEventListener('click', function () {
+          var start = displayed;
+          showMore();
+          list.children[start].querySelector('a').focus();
+        });
+        showMore();
+      });
       body.scrollTop = 0;
-      heading.focus();
+      summary.focus();
+    }
+
+    function advance() {
+      var pool = candidates();
+      activeQuestion = nextQuestion(pool);
+      if (history.length >= maxQuestions || activeQuestion === -1) showResults(pool);
+      else { step = 'question'; renderQuestion(true); }
+    }
+
+    function goBack() {
+      if (step === 'device') step = 'seed';
+      else if (!history.length) step = 'device';
+      else activeQuestion = history.pop().question;
+      renderQuestion(true);
+    }
+
+    function addSeed(id) {
+      var game = titleById.get(id);
+      if (!game || selected.length >= maxPicks || selected.includes(game)) return;
+      selected.push(game);
+      search.value = '';
+      renderSearch();
+      if (selected.length < maxPicks) search.focus();
+      else answers.querySelector('button').focus();
+    }
+
+    search.addEventListener('input', function () {
+      clearTimeout(searchTimer);
+      searchTimer = setTimeout(renderSearch, 140);
     });
-    back.addEventListener('click', function () {
-      results.hidden = true;
-      form.hidden = false;
-      body.scrollTop = 0;
-      form.querySelector('[name="genre"]').focus();
+    search.addEventListener('keydown', function (event) {
+      if (event.key !== 'Enter' || event.isComposing) return;
+      clearTimeout(searchTimer);
+      renderSearch();
+      if (found.length) addSeed(String(found[0].game.id));
     });
-    more.addEventListener('click', function () {
-      var previous = displayed;
-      showMore();
-      list.children[previous].querySelector('a').focus();
+    suggestions.addEventListener('click', function (event) {
+      var button = event.target.closest('[data-pick]');
+      if (button) addSeed(button.dataset.pick);
     });
+    picked.addEventListener('click', function (event) {
+      var button = event.target.closest('[data-remove]');
+      if (!button) return;
+      selected = selected.filter(function (game) { return String(game.id) !== button.dataset.remove; });
+      renderSearch();
+      search.focus();
+    });
+    opener.addEventListener('click', function () { dialog.showModal(); });
+    answers.addEventListener('click', function (event) {
+      var button = event.target.closest('[data-answer]');
+      if (!button) return;
+      if (step === 'seed') {
+        clearTimeout(searchTimer);
+        step = 'device';
+        renderQuestion(true);
+        return;
+      }
+      if (step === 'device') device = button.dataset.answer;
+      else history.push({ question: activeQuestion, value: button.dataset.answer });
+      advance();
+    });
+    previous.addEventListener('click', goBack);
+    $('recommendBack').addEventListener('click', function () {
+      if (step === 'question') goBack();
+      else renderQuestion(true);
+    });
+    finish.addEventListener('click', function () { showResults(candidates()); });
+    $('recommendRestart').addEventListener('click', function () {
+      selected = []; history = []; step = 'seed'; device = ''; activeQuestion = -1;
+      korean.checked = false;
+      search.value = '';
+      renderQuestion(true);
+    });
+    renderQuestion(false);
     opener.disabled = false;
   }
 
