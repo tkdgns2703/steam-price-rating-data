@@ -667,6 +667,16 @@
         tags: new Set(Object.keys(TAGS).filter(function (id) { return names.has(TAGS[id]); }).map(Number))
       };
     });
+    var playStyles = [
+      ['시원하게 싸우고 싶어요', ['액션·전투']],
+      ['천천히 둘러보고 싶어요', ['모험·탐험', '캐주얼·힐링']],
+      ['이야기에 빠지고 싶어요', ['스토리']],
+      ['머리 쓰는 재미가 좋아요', ['퍼즐·추리', '전략·전술']],
+      ['뭔가 만들고 키우고 싶어요', ['시뮬레이션·경영', '생존·제작', 'RPG·성장']],
+      ['친구랑 같이 하고 싶어요', ['협동']]
+    ].map(function (style) {
+      return { text: style[0], questions: questions.filter(function (question) { return style[1].includes(question.label); }) };
+    });
     var devices = PLATFORMS.concat([['deck', '스팀덱'], ['', '상관없어요']]);
     var priceBands = [
       { label: '무료', max: 0 },
@@ -679,10 +689,11 @@
     var stepLabel = $('recommendStep'), progress = $('recommendProgress'), questionHeading = $('recommendQuestion');
     var seed = $('recommendSeed'), devicePanel = $('recommendDevice'), korean = $('recommendKorean');
     var search = $('recommendSearch'), suggestions = $('recommendSuggestions'), picked = $('recommendPicked');
-    var searchNote = $('recommendSearchNote'), answers = $('recommendAnswers'), previous = $('recommendPrevious');
+    var searchNote = $('recommendSearchNote'), useGames = $('recommendUseGames');
+    var answers = $('recommendAnswers'), previous = $('recommendPrevious');
     var finish = $('recommendFinish'), results = $('recommendResults'), bands = $('recommendBands');
     var summary = $('recommendSummary'), empty = $('recommendEmpty');
-    var selected = [], history = [], step = 'seed', device = '', activeQuestion = -1;
+    var selected = [], history = [], step = 'style', starter = 'any', device = '', activeQuestion = -1;
     var found = [], searchTimer, titleById = new Map();
     var tagFrequency = new Map();
     games.forEach(function (game) {
@@ -697,9 +708,11 @@
     }
 
     function candidates() {
-      var excluded = new Set(selected.map(function (game) { return game.id; }));
+      var seedGames = starter === 'games' ? selected : [];
+      var excluded = new Set(seedGames.map(function (game) { return game.id; }));
+      var style = playStyles[starter];
       var preferences = new Map();
-      selected.forEach(function (game) {
+      seedGames.forEach(function (game) {
         game.t.slice(0, 12).forEach(function (tag, index) {
           if (!TAGS[tag]) return;
           var weight = Math.log1p(games.length / tagFrequency.get(tag)) / (1 + index / 5);
@@ -718,11 +731,16 @@
         var common = game.t.filter(function (tag) { return preferences.has(tag); });
         var similarity = totalWeight ? common.reduce(function (sum, tag) { return sum + preferences.get(tag); }, 0) / totalWeight : 0;
         var matches = liked.filter(function (answer) { return hasTag(game, questions[answer.question]); });
+        var styleMatches = style ? style.questions.filter(function (question) { return hasTag(game, question); }) : [];
+        var fit = 2.4 * similarity + 0.65 * matches.length + (styleMatches.length ? 1.15 : 0);
+        var reasons = matches.map(function (answer) { return questions[answer.question].label; });
+        styleMatches.forEach(function (question) {
+          if (!reasons.includes(question.label)) reasons.push(question.label);
+        });
         var quality = 0.88 * (game.rs || 0) + 0.12 * (game.d || 0) / 100;
         return {
-          game: game, fit: 2.4 * similarity + 0.65 * matches.length,
-          score: 2.4 * similarity + 0.65 * matches.length + quality,
-          reasons: matches.length ? matches.map(function (answer) { return questions[answer.question].label; }) :
+          game: game, fit: fit, score: fit + quality,
+          reasons: reasons.length ? reasons :
             common.filter(function (tag) { return GENRE_IDS[tag]; }).slice(0, 2).map(function (tag) { return TAGS[tag]; })
         };
       });
@@ -730,6 +748,8 @@
 
     function nextQuestion(pool) {
       var asked = new Set(history.map(function (answer) { return answer.question; }));
+      var style = playStyles[starter];
+      if (style && style.questions.length === 1) asked.add(questions.indexOf(style.questions[0]));
       var weights = pool.map(function (item) { return Math.exp(item.fit); });
       var total = weights.reduce(function (sum, weight) { return sum + weight; }, 0);
       var best = -1, bestSplit = 0.05;
@@ -767,23 +787,26 @@
           (game.kn && game.n !== game.disp ? '<small>' + esc(game.n) + '</small>' : '') + '</button></li>';
       }).join('');
       searchNote.textContent = selected.length >= maxPicks ? '게임 3개를 골랐어요.' :
-        (query.length >= 2 && !found.length ? '검색 결과가 없어요. 다른 이름으로 찾아보거나 건너뛸 수 있어요.' : '');
-      answers.querySelector('button').textContent = selected.length ? '다음 질문' : '건너뛰기';
+        (query.length >= 2 && !found.length ? '검색 결과가 없어요. 다른 제목으로 검색해 보세요.' : '');
+      useGames.hidden = selected.length === 0;
     }
 
     function renderQuestion(focus) {
-      var number = step === 'seed' ? 1 : step === 'device' ? 2 : history.length + 3;
+      var number = step === 'style' ? 1 : step === 'device' ? 2 : history.length + 3;
       stepLabel.textContent = '질문 ' + number + ' / ' + (maxQuestions + 2);
       progress.value = number;
       quiz.hidden = false;
       results.hidden = true;
-      seed.hidden = step !== 'seed';
+      seed.hidden = step !== 'style';
       devicePanel.hidden = step !== 'device';
-      previous.hidden = step === 'seed';
+      previous.hidden = step === 'style';
       finish.hidden = step !== 'question';
-      if (step === 'seed') {
-        questionHeading.textContent = '최근에 재미있게 플레이한 게임이 뭐예요?';
-        answers.innerHTML = '<button type="button" class="chip recommend-primary" data-answer="seed">건너뛰기</button>';
+      answers.classList.toggle('recommend-styles', step === 'style');
+      if (step === 'style') {
+        questionHeading.textContent = '어떤 재미를 느껴보고 싶어요?';
+        answers.innerHTML = playStyles.map(function (style, index) {
+          return '<button type="button" class="chip recommend-style" data-answer="' + index + '">' + esc(style.text) + '</button>';
+        }).join('') + '<button type="button" class="chip recommend-style-other" data-answer="any">아직 모르겠어요</button>';
         renderSearch();
       } else if (step === 'device') {
         questionHeading.textContent = '어떤 기기에서 플레이할 거예요?';
@@ -870,9 +893,16 @@
     }
 
     function goBack() {
-      if (step === 'device') step = 'seed';
+      if (step === 'device') step = 'style';
       else if (!history.length) step = 'device';
       else activeQuestion = history.pop().question;
+      renderQuestion(true);
+    }
+
+    function chooseStarter(choice) {
+      clearTimeout(searchTimer);
+      starter = choice;
+      step = 'device';
       renderQuestion(true);
     }
 
@@ -883,7 +913,7 @@
       search.value = '';
       renderSearch();
       if (selected.length < maxPicks) search.focus();
-      else answers.querySelector('button').focus();
+      else useGames.focus();
     }
 
     search.addEventListener('input', function () {
@@ -908,13 +938,12 @@
       search.focus();
     });
     opener.addEventListener('click', function () { dialog.showModal(); });
+    useGames.addEventListener('click', function () { chooseStarter('games'); });
     answers.addEventListener('click', function (event) {
       var button = event.target.closest('[data-answer]');
       if (!button) return;
-      if (step === 'seed') {
-        clearTimeout(searchTimer);
-        step = 'device';
-        renderQuestion(true);
+      if (step === 'style') {
+        chooseStarter(button.dataset.answer);
         return;
       }
       if (step === 'device') device = button.dataset.answer;
@@ -928,8 +957,9 @@
     });
     finish.addEventListener('click', function () { showResults(candidates()); });
     $('recommendRestart').addEventListener('click', function () {
-      selected = []; history = []; step = 'seed'; device = ''; activeQuestion = -1;
+      selected = []; history = []; step = 'style'; starter = 'any'; device = ''; activeQuestion = -1;
       korean.checked = false;
+      seed.open = false;
       search.value = '';
       renderQuestion(true);
     });
