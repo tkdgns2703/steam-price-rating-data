@@ -79,7 +79,7 @@
       ['2', '한국어로 플레이 가능', '공식 한국어 게임과 유저 한글 패치 게임을 합친 목록'],
       ['3', '유저 패치 (공식 없음)', '공식 한국어가 없고, 스팀 큐레이터 4곳이나 한패에 유저 한글 패치가 등록된 게임']] },
     { key: 'atl', label: '역대 최저가', opts: [['', '전체'], ['1', '지금 스팀 역대 최저가'], ['10', '스팀 최저가 +10% 이내'],
-      ['else', '다른 공식 상점이 더 쌈', '에픽게임즈, EA 앱, 유비소프트, MS 스토어, GOG, 배틀넷 중 지금 스팀보다 싼 곳이 있는 게임']] },
+      ['else', '다른 공식 상점이 더 쌈', '에픽게임즈, EA 앱, 유비소프트, MS 스토어, 배틀넷 중 지금 스팀보다 싼 곳이 있는 게임']] },
     { key: 'ea', label: '출시 상태', opts: [['', '전체'], ['0', '정식 출시'], ['1', '앞서 해보기']] },
     { key: 'disc', label: '할인', opts: [['', '전체'], ['1', '할인 중'], ['50', '50%+'], ['75', '75%+'], ['90', '90%+']] },
     { key: 'reviews', label: '리뷰 수', opts: [['', '전체'], ['500', '500+'], ['2000', '2천+'], ['10000', '1만+'], ['50000', '5만+']] },
@@ -202,11 +202,11 @@
     return best;
   }
 
+  var SHOP_KO = { 'Steam': '스팀', 'Epic Game Store': '에픽게임즈', 'EA Store': 'EA 앱', 'Ubisoft Store': '유비소프트', 'Microsoft Store': 'MS 스토어', 'Blizzard': '배틀넷' };
   var games = DATA.games.map(function (g) {
-    // only compare official platform stores Korean players use; drop resellers even if older data contains them
-    var OFFICIAL = { 'Steam': 1, 'Epic Game Store': 1, 'EA Store': 1, 'Ubisoft Store': 1, 'Microsoft Store': 1, 'GOG': 1, 'Blizzard': 1 };
-    if (g.la && !OFFICIAL[g.la.s]) g = Object.assign({}, g, { la: null });
-    if (g.cur && !OFFICIAL[g.cur.s]) g = Object.assign({}, g, { cur: null });
+    // Older price snapshots may include stores outside the current comparison.
+    if (g.la && !Object.prototype.hasOwnProperty.call(SHOP_KO, g.la.s)) g = Object.assign({}, g, { la: null });
+    if (g.cur && !Object.prototype.hasOwnProperty.call(SHOP_KO, g.cur.s)) g = Object.assign({}, g, { cur: null });
     var adj = g.r == null ? null : (g.r * g.c + PRIOR_PCT * PRIOR_N) / (g.c + PRIOR_N);
     var t = TIER[g.l] || [0, ''];
     return Object.assign({}, g, {
@@ -589,7 +589,6 @@
       (g.up.m ? '제작 ' + esc(g.up.m) + ' · ' : '') + '출처 ' + g.up.s.length + '곳</span>';
   }
   function ym(d) { return d ? ' · ' + d.slice(0, 7).replace('-', '.') : ''; }
-  var SHOP_KO = { 'Steam': '스팀', 'Epic Game Store': '에픽게임즈', 'EA Store': 'EA 앱', 'Ubisoft Store': '유비소프트', 'Microsoft Store': 'MS 스토어', 'GOG': 'GOG', 'Blizzard': '배틀넷' };
   function shop(s) { return SHOP_KO[s] || s; }
   // direct store product page when known, otherwise that store's own search/listing page
   function storeLink(g, s) {
@@ -598,7 +597,6 @@
     switch (s) {
       case 'Epic Game Store': return 'https://store.epicgames.com/ko/browse?q=' + q + '&sortBy=relevancy&sortDir=DESC';
       case 'Microsoft Store': return 'https://apps.microsoft.com/search?query=' + q + '&hl=ko-KR&gl=KR';
-      case 'GOG': return 'https://www.gog.com/en/games?query=' + q;
       case 'Ubisoft Store': return 'https://store.ubisoft.com/kr/search?q=' + q;
       case 'EA Store': return 'https://www.ea.com/ko-kr/games';
       case 'Blizzard': return 'https://kr.shop.battle.net/ko-kr';

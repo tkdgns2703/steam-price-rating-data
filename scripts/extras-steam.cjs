@@ -91,9 +91,17 @@ async function hanpe(found) {
   }
 }
 
-// Official platform stores Korean players actually use (IsThereAnyDeal shop ids):
-// Steam, Epic Games Store, EA app (Origin), Ubisoft Store, Microsoft Store, GOG, Battle.net
-const OFFICIAL_SHOPS = [61, 16, 52, 62, 48, 35, 4];
+// Official platform stores included in comparisons, by IsThereAnyDeal shop ID.
+const OFFICIAL_STORES = new Map([
+  [61, 'Steam'],
+  [16, 'Epic Game Store'],
+  [52, 'EA Store'],
+  [62, 'Ubisoft Store'],
+  [48, 'Microsoft Store'],
+  [4, 'Blizzard'],
+]);
+const OFFICIAL_SHOPS = Array.from(OFFICIAL_STORES.keys());
+const OFFICIAL_NAMES = new Set(OFFICIAL_STORES.values());
 // Steam-only history low (lo), official-store history low (la) and the cheapest current official offer (cur)
 async function lows(games) {
   if (process.env.ITAD_API_KEY) {
@@ -111,14 +119,19 @@ async function lows(games) {
     if (c.sig === sig) { out = c.out; console.log('resuming lows from cache', Object.keys(out).length); }
   }
   const prev = {};
-  for (const g of games) if (g.lo || g.la) prev[g.id] = { lo: g.lo, la: g.la, cur: g.cur };
+  for (const g of games) if (g.lo || g.la || g.cur) prev[g.id] = { lo: g.lo, la: g.la, cur: g.cur };
   const ids = games.map(g => g.id);
   const ask = async (apps, shops) => {
     const body = JSON.stringify(Object.assign({ country: 'KR', apps, subs: [], bundles: [], voucher: false }, shops ? { shops } : {}));
     return JSON.parse(await get('https://api.augmentedsteam.com/prices/v2', { method: 'POST', body, headers: { 'Content-Type': 'application/json', 'User-Agent': 'Mozilla/5.0' } })).prices || {};
   };
-  const pick = (x, withShop) => x && x.price && x.price.currency === 'KRW'
-    ? Object.assign({ p: x.price.amount, c: x.cut, d: (x.timestamp || '').slice(0, 10) }, withShop ? { s: (x.shop || {}).name || '' } : {}) : null;
+  const pick = (x, withShop) => {
+    if (!x || !x.price || x.price.currency !== 'KRW') return null;
+    const s = x.shop && x.shop.name;
+    if (withShop && !OFFICIAL_NAMES.has(s)) return null;
+    const price = { p: x.price.amount, c: x.cut, d: (x.timestamp || '').slice(0, 10) };
+    return withShop ? Object.assign(price, { s }) : price;
+  };
   let failed = 0;
   for (let i = 0; i < ids.length; i += 100) {
     const batch = ids.slice(i, i + 100);
@@ -141,7 +154,7 @@ async function lows(games) {
       if (lo) lo.h = (s.urls || a.urls || {}).history || '';
       const la = pick(a.lowest, true);
       const cur = pick(a.current, true);
-      out[id] = (lo || la) ? { lo, la, cur: cur ? { p: cur.p, s: cur.s, u: (a.current || {}).url || '' } : null } : null;
+      out[id] = (lo || la || cur) ? { lo, la, cur: cur ? { p: cur.p, s: cur.s, u: a.current.url || '' } : null } : null;
     }
     fs.writeFileSync(CACHE, JSON.stringify({ sig, out }));
     if (i % 1000 === 0) console.log('lows', i + '/' + ids.length);
@@ -162,7 +175,7 @@ async function itadLows(games, key) {
     if (txt == null) throw new Error('404 ' + route.split('?')[0]);
     return JSON.parse(txt);
   };
-  const krw = x => x && x.price && x.price.currency === 'KRW';
+  const officialKrw = x => x && x.price && x.price.currency === 'KRW' && x.shop && OFFICIAL_STORES.has(x.shop.id);
   const amt = x => x.price.amount != null ? x.price.amount : x.price.amountInt;
   const idOf = {};
   const ids = games.map(g => g.id);
@@ -181,15 +194,15 @@ async function itadLows(games, key) {
     const prices = await post('/games/prices/v3?country=KR&shops=' + shops, batch); await sleep(500);
     const put = (gid, k, v) => { const id = idOf[gid]; if (!id) return; (out[id] = out[id] || { lo: null, la: null, cur: null })[k] = v; };
     for (const r of storeLows || []) {
-      const lows = (r.lows || []).filter(x => krw(x) && OFFICIAL_SHOPS.indexOf((x.shop || {}).id) !== -1);
+      const lows = (r.lows || []).filter(officialKrw);
       const steam = lows.find(x => x.shop.id === 61);
       const best = lows.slice().sort((a, b) => amt(a) - amt(b))[0];
       if (steam) put(r.id, 'lo', { p: amt(steam), c: steam.cut, d: (steam.timestamp || '').slice(0, 10) });
-      if (best) put(r.id, 'la', { p: amt(best), c: best.cut, d: (best.timestamp || '').slice(0, 10), s: best.shop.name || '' });
+      if (best) put(r.id, 'la', { p: amt(best), c: best.cut, d: (best.timestamp || '').slice(0, 10), s: OFFICIAL_STORES.get(best.shop.id) });
     }
     for (const r of prices || []) {
-      const best = (r.deals || []).filter(krw).sort((a, b) => amt(a) - amt(b))[0];
-      if (best) put(r.id, 'cur', { p: amt(best), s: (best.shop || {}).name || '', u: best.url || '' });
+      const best = (r.deals || []).filter(officialKrw).sort((a, b) => amt(a) - amt(b))[0];
+      if (best) put(r.id, 'cur', { p: amt(best), s: OFFICIAL_STORES.get(best.shop.id), u: best.url || '' });
     }
     if (i % 1000 === 0) console.log('itad', i + '/' + gids.length);
   }
@@ -237,7 +250,7 @@ async function extras(data) {
     fs.writeFileSync(CACHE, JSON.stringify(found));
   }
   let lo;
-  if (process.env.KEEP_LOWS) { lo = {}; for (const g of data.games) if (g.lo || g.la) lo[g.id] = { lo: g.lo, la: g.la, cur: g.cur }; console.log('keeping existing lows'); }
+  if (process.env.KEEP_LOWS) { lo = {}; for (const g of data.games) if (g.lo || g.la || g.cur) lo[g.id] = { lo: g.lo, la: g.la, cur: g.cur }; console.log('keeping existing lows'); }
   else lo = await lows(data.games);
   const items = await storeItems(data.games);
   let up = 0, hid = 0, nlo = 0;
@@ -257,8 +270,8 @@ async function extras(data) {
     const l = lo[g.id];
     if (l) {
       if (l.lo) { g.lo = l.lo; nlo++; }
-      if (l.la) g.la = l.la;
-      if (l.cur && l.cur.s !== 'Steam' && !g.f && l.cur.p < g.p) g.cur = l.cur;
+      if (l.la && OFFICIAL_NAMES.has(l.la.s)) g.la = l.la;
+      if (l.cur && OFFICIAL_NAMES.has(l.cur.s) && l.cur.s !== 'Steam' && !g.f && l.cur.p < g.p) g.cur = l.cur;
     }
   }
   await resolveLinks(data.games);
@@ -280,7 +293,6 @@ function cleanStoreUrl(raw) {
   if (/epicgames\.com$/.test(host) && (m = p.match(/\/p\/([^/?#]+)/))) return 'https://store.epicgames.com/ko/p/' + m[1];
   if (host === 'apps.microsoft.com' && (m = p.match(/\/detail\/([^/?#]+)/))) return 'https://apps.microsoft.com/detail/' + m[1] + '?hl=ko-KR&gl=KR';
   if (/battle\.net$/.test(host) && (m = p.match(/\/product\/([^/?#]+)/))) return 'https://kr.shop.battle.net/ko-kr/product/' + m[1];
-  if (/gog\.com$/.test(host) && /\/game\//.test(p)) return 'https://www.gog.com' + p;
   if (host === 'store.ubisoft.com' && p.length > 4) return 'https://store.ubisoft.com' + p;
   if (/(^|\.)ea\.com$/.test(host) && p.replace(/\/+$/, '').split('/').length > 3) return 'https://www.ea.com' + p;
   return '';
@@ -326,10 +338,9 @@ if (require.main === module) {
     const data = window.STEAM_DATA;
     if (process.env.ONLY_LINKS) {
       // keep only official-store current offers, then resolve their direct store links
-      const OFF = new Set(['Epic Game Store', 'EA Store', 'Ubisoft Store', 'Microsoft Store', 'GOG', 'Blizzard']);
       for (const g of data.games) {
-        if (g.cur && !OFF.has(g.cur.s)) delete g.cur;
-        if (g.la && !OFF.has(g.la.s) && g.la.s !== 'Steam') delete g.la;
+        if (g.cur && (!OFFICIAL_NAMES.has(g.cur.s) || g.cur.s === 'Steam')) delete g.cur;
+        if (g.la && !OFFICIAL_NAMES.has(g.la.s)) delete g.la;
       }
       await resolveLinks(data.games);
     } else {
