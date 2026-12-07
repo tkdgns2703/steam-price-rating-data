@@ -16,6 +16,23 @@ async function get(url, tries = 5) {
   throw new Error('failed ' + url);
 }
 const MONTHS = {Jan:1,Feb:2,Mar:3,Apr:4,May:5,Jun:6,Jul:7,Aug:8,Sep:9,Oct:10,Nov:11,Dec:12};
+async function fetchPopularity() {
+  const url = 'https://api.steampowered.com/ISteamChartsService/GetMostPlayedGames/v1/';
+  try {
+    const res = await fetch(url, { signal: AbortSignal.timeout(10000) });
+    if (!res.ok) throw new Error('HTTP ' + res.status);
+    const { response } = await res.json();
+    const ranks = response.ranks.slice().sort((a, b) => a.rank - b.rank).map(row => row.appid);
+    if (!Number.isSafeInteger(response.rollup_date) || ranks.length !== 100 ||
+        new Set(ranks).size !== ranks.length || !ranks.every(id => Number.isSafeInteger(id) && id > 0)) {
+      throw new Error('unexpected Steam chart response');
+    }
+    return { date: response.rollup_date, ranks };
+  } catch (error) {
+    console.warn('Steam popularity:', error.message);
+    return null;
+  }
+}
 function parseDate(s) {
   s = s.trim();
   let m = s.match(/^(\d{1,2}) (\w{3}),? (\d{4})$/);
@@ -56,6 +73,7 @@ function parse(html) {
   return out;
 }
 (async () => {
+  const popularityRequest = fetchPopularity();
   const seen = new Map();
   for (let start = 0; start < TOTAL; start += 100) {
     const url = 'https://store.steampowered.com/search/results/?query=&start=' + start + '&count=100&category1=998&cc=kr&l=english&infinite=1&json=1';
@@ -71,6 +89,13 @@ function parse(html) {
   const tagNames = {};
   for (const t of tagJson) if (used.has(t.tagid)) tagNames[t.tagid] = t.name;
   const data = { updated: new Date().toISOString(), tags: tagNames, games: [...seen.values()] };
+  const out = process.env.DATA_JSON ? path.resolve(process.env.DATA_JSON) : null;
+  const popularity = await popularityRequest;
+  if (popularity) data.popularity = popularity;
+  else if (out && fs.existsSync(out)) {
+    const previous = JSON.parse(fs.readFileSync(out, 'utf8'));
+    if (previous.popularity) data.popularity = previous.popularity;
+  }
   await require('./enrich-steam.cjs').enrich(data);
   await require('./extras-steam.cjs').extras(data);
   if (data.games.length < 3000) {
@@ -78,8 +103,7 @@ function parse(html) {
     console.error('only', data.games.length, 'games collected, not writing output');
     process.exit(1);
   }
-  if (process.env.DATA_JSON) {
-    const out = path.resolve(process.env.DATA_JSON);
+  if (out) {
     fs.mkdirSync(path.dirname(out), { recursive: true });
     fs.writeFileSync(out, JSON.stringify(data));
   } else {

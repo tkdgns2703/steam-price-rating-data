@@ -26,6 +26,10 @@
 
   function start(DATA) {
   var TAGS = DATA.tags;
+  var chart = DATA.popularity;
+  var bundledChart = window.STEAM_POPULARITY;
+  if (bundledChart && (!chart || bundledChart.date > chart.date)) chart = bundledChart;
+  var popularityRanks = new Map((chart ? chart.ranks : []).map(function (id, index) { return [id, index + 1]; }));
   var PRIOR_PCT = 75, PRIOR_N = 200, PRICE_CAP = 100000, PAGE = 40;
   var UPDATED = DATA.updated ? new Date(DATA.updated) : new Date();
   var THIS_YEAR = UPDATED.getFullYear();
@@ -57,6 +61,7 @@
     price:    { label: '가격', def: 'asc', w: ['비싼 순', '싼 순'] },
     discount: { label: '할인율', def: 'desc', w: ['큰 순', '작은 순'] },
     reviews:  { label: '리뷰 수', def: 'desc', w: ['많은 순', '적은 순'] },
+    popularity: { label: '스팀 인기 순위', def: 'asc', w: ['하위부터', '상위부터'] },
     date:     { label: '출시일', def: 'desc', w: ['최신 순', '오래된 순'] },
     lowgap:   { label: '역대 최저가 근접', def: 'asc', w: ['먼 순', '가까운 순'] },
     name:     { label: '이름', def: 'asc', w: ['역순', '가나다 순'] }
@@ -89,6 +94,7 @@
     disc: '', reviews: '500', year: '', hideFree: true, hideAdult: true, view: 'card', preset: 'value' };
   var PRESETS = [
     { id: 'value', label: '가성비 종합 점수', s: 'value.desc,reviews.desc' },
+    { id: 'popular', label: '스팀 인기순', s: 'popularity.asc,reviews.desc' },
     { id: 'goodcheap', label: '평 좋은데 싼 순', s: 'tier.desc,price.asc,reviews.desc' },
     { id: 'sale', label: '많이 깎인 순', s: 'discount.desc,adj.desc' },
     { id: 'atl', label: '역대 최저가 근접', s: 'lowgap.asc,value.desc' },
@@ -416,6 +422,7 @@
       case 'price': return g.p;
       case 'discount': return g.d;
       case 'reviews': return g.c;
+      case 'popularity': return popularityRanks.get(g.id);
       case 'date': return g.rel || null;
       case 'lowgap': return g.gap;
       case 'name': return g.disp.toLowerCase();
@@ -1193,6 +1200,7 @@
       var b = e.target.closest('[data-preset]'); if (!b) return;
       var p = PRESETS.filter(function (x) { return x.id === b.dataset.preset; })[0];
       state.s = p.s; state.preset = p.id;
+      if (p.id === 'popular') state.hideFree = false;
       apply();
     });
     el.chain.addEventListener('change', function (e) {
